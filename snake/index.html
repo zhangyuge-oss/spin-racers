@@ -404,7 +404,7 @@ function character(c,a,path,angle,tag){
  ring(c,a);if(tag&&!a.bot){c.save();c.rotate(angle);c.fillStyle=main;c.beginPath();c.moveTo(1.22,0);c.lineTo(.92,-.18);c.lineTo(.92,.18);c.fill();c.restore()}
  c.scale(cos(angle)<0?-1:1,1);c.rotate(sin(angle)*.51)
  c.shadowColor=a.boost?'white':main;c.shadowBlur=S*(a.boost?.44:.16)
- let f=a.pulse>.09?happy(a.skin):icon(a.skin);if(sheet.naturalWidth)c.drawImage(f,-z/2,-z*.56,z,z*f.height/f.width)
+ let f=icon(a.skin);if(sheet.naturalWidth)c.drawImage(f,-z/2,-z*.56,z,z*f.height/f.width)
  c.restore()
  if(tag){let yy=y<1.63?y+1.18:y-1.16
  c.fillStyle='#090d31dd';c.beginPath();if(c.roundRect)c.roundRect(-.68+x,yy-.32,1.36,.62,.26);else c.rect(x-.68,yy-.32,1.36,.62);c.fill()
@@ -566,23 +566,9 @@ function scoreBar(){
  let msg=status.join('　')||(duo?'左侧 P1　·　右侧 P2':lands[land]+(endless?' · 无限生存':' · 连吃 5 颗奖励 20 分'))
  if($('tip').textContent!==msg)$('tip').textContent=msg
 }
-const smiles=[]
-function happy(i){
- if(smiles[i])return smiles[i]
- const src=icon(i),c=document.createElement('canvas'),w=c.width=src.width,h=c.height=src.height,g=c.getContext('2d')
- g.drawImage(src,0,0)
- const mid=i===0?.486:.5,y=i===0?.635:.66,dx=i===0?.096:.087
- for(let side of [-1,1]){
- let x=mid+side*dx
- g.save();g.scale(w,h);g.beginPath();g.ellipse(x,y,.066,.114,0,0,TAU);g.clip()
- g.drawImage(src,(mid-.023)*w,(y-.12)*h,.046*w,.24*h,x-.07,y-.12,.14,.24)
- g.strokeStyle='#472716';g.lineWidth=.024;g.lineCap='round';g.beginPath();g.moveTo(x-.042,y+.015);g.quadraticCurveTo(x,y-.06,x+.042,y+.015);g.stroke();g.restore()
- }
- return smiles[i]=c
-}
 function podium(winner){
  const f=$('winner');if(!f)return
- const img=happy(winner.skin);f.width=img.width;f.height=img.height;f.getContext('2d').drawImage(img,0,0)
+ const img=icon(winner.skin);f.width=img.width;f.height=img.height;f.getContext('2d').drawImage(img,0,0)
 }
 
 </script><script>
