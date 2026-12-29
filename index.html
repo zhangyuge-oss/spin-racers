@@ -49,7 +49,7 @@ article.big{width:min(95vw,150vh);padding:1em 1.3em;font-size:min(1.75vw,3.4vh);
 </style>
 <main><canvas></canvas><div id="home"><div id="art"><canvas width="1923" height="818" aria-hidden="true" id="stand"></canvas></div><button id="playlist">♪</button><button id="garage"><img id="tiny">赛车车库</button>
 <div id="actions"><button id="solo">▶ 单人竞速</button><button id="duo">⚔ 双人对战</button></div><span id="credit">理想社区 @上好佳的佳</span><span id="safe">请停车后游玩</span>
-<nav><button id="help">玩法攻略</button><button id="gear" aria-label="设置"><svg viewBox="0 0 24 24"><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg></button><button id="full" aria-label="全屏"></button></nav>
+<nav><button id="help">玩法</button><button id="gear" aria-label="设置"><svg viewBox="0 0 24 24"><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg></button><button id="full" aria-label="全屏"></button></nav>
 <div id="picker"><button id="prev" aria-label="上一赛道">❮</button><button id="track"></button><button id="next" aria-label="下一赛道">❯</button></div><button id="resume" hidden>继续上次比赛</button><footer>轻点冲刺　·　按住推进　·　松手旋转</footer></div>
 <div hidden id="controls"><button id="pause">Ⅱ</button><button class="pad" id="left">1P　⟳ 翻转</button><button class="pad" id="right">2P　⟳ 翻转</button></div>
 <div id="mask" hidden><article></article></div><div id="notice" hidden></div></main><div id="turn">横屏体验更佳</div>
@@ -304,7 +304,7 @@ blocked=false;save();bgm(true);badge11()
 }
 function settings(){box('设置','<p>理想社区 @上好佳的佳</p><p>'+names[level]+' · 最快纪录 '+(record[level]?fmt(record[level]):'暂无')+'</p><small>请在安全停车后游玩</small><br>',[['音乐 '+(music?'开':'关'),()=>{music=!music;save();bgm(true);settings()}],['音效 '+(sound?'开':'关'),()=>{sound=!sound;save();tone(600);settings()}],['完成',closeBox]])}
 get('gear').onclick=settings
-get('help').onclick=()=>box('玩法攻略','<p><b>瞄准再冲刺</b>　松手让车头自动旋转，亮箭头对准赛道时轻点冲刺。直道按住持续推进，入弯前松手，转到出口方向再按。</p><p><b>单人竞速</b>　点屏幕任意位置或按空格，与 3 辆电脑赛车比拼。</p><p><b>双人对战</b>　两车并排起跑，发车后自动分屏。1P 按左屏，2P 按右屏。键盘用 A / L，手柄用 LB / RB。两车相撞会弹开，彩色箭头提示画面外的对手方向。</p><p><b>先跑完 3 圈获胜</b>　跟着路标走，竖井前先把车头转向上方或下方。避开转杆，等激光熄灭再冲过去。</p>',[['知道了',closeBox]])
+get('help').onclick=()=>box('玩法','<p><b>瞄准再冲刺</b>　松手让车头自动旋转，亮箭头对准赛道时轻点冲刺。直道按住持续推进，入弯前松手，转到出口方向再按。</p><p><b>单人竞速</b>　点屏幕任意位置或按空格，与 3 辆电脑赛车比拼。</p><p><b>双人对战</b>　两车并排起跑，发车后自动分屏。1P 按左屏，2P 按右屏。键盘用 A / L，手柄用 LB / RB。两车相撞会弹开，彩色箭头提示画面外的对手方向。</p><p><b>先跑完 3 圈获胜</b>　跟着路标走，竖井前先把车头转向上方或下方。避开转杆，等激光熄灭再冲过去。</p>',[['知道了',closeBox]])
 const fmt=t=>Math.floor(t/60)+':'+(t%60).toFixed(2).padStart(5,'0'),clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a))
 const maps=[
 [[0,0],[620,0],[930,-310],[1500,-310],[1800,-10],[1800,610],[1550,860],[950,860],[670,580],[-300,580],[-570,310],[-570,0]],
