@@ -182,9 +182,18 @@ body:not(.home) #ui{background:linear-gradient(#10174165,transparent 19%,transpa
 </style>
 <style>
 #home #difficulty{left:var(--cx)}
+</style><style>
+#closet{grid-template-columns:repeat(5,minmax(0,1fr));gap:.9vh}
+section:has(#closet){width:min(94vw,102vh);padding:2.5vh 4vh;background:radial-gradient(ellipse at top,#6666bc,#292354 80%)}
+section:has(#closet) p{margin:1vh 0}
+#closet button{background:radial-gradient(ellipse at center,#7059aa,#312659);border-radius:1.85vh;gap:.1vh;padding:.4vh 0}
+#closet button[aria-pressed=true]{background:linear-gradient(#5abccc,#335097);border-color:#ffea97;box-shadow:0 0 1vh #ffe796a1}
+#closet button.rare{background:linear-gradient(#894889,#46235f);color:#ffefb2}
+#closet img,#closet strong{height:10vh}
+@media(orientation:portrait){#closet{grid-template-columns:repeat(4,minmax(0,1fr))}#closet img,#closet strong{height:min(8vh,15vw)}section:has(#closet){padding:2vh 3vw}}
 </style><body class=home><canvas></canvas><div id=home><div id=credit>理想社区 @上好佳的佳</div>
 <div id=tools><button id=help><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></svg>玩法</button><button id=skins><svg viewBox="0 0 24 24"><path d="M8 4Q12 11 16 4L22 7L20 12L17 11V21H7V11L4 12L2 7Z"/></svg>皮肤</button></div>
-<div class=brand><img src=look1.webp alt=""><img src=logo.webp alt="理想追星大冒险"></div>
+<div class=brand><img src=plush1.webp alt=""><img src=logo.webp alt="理想追星大冒险"></div>
 <div class=switcher><button id=prevLook aria-label=上一款皮肤><svg viewBox="0 0 24 24"><path d="M15 5L8 12L15 19"/></svg></button><span id=lookName aria-live=polite>棒球手</span><button id=nextLook aria-label=下一款皮肤><svg viewBox="0 0 24 24"><path d="M9 5L16 12L9 19"/></svg></button></div><div id=pick><button class=sel>星愿牧场</button><button>蜜桃星岛</button><button>极光城堡</button></div>
 <div id=difficulty role=group aria-label=难度><button id=easy>简单</button><button id=hard>困难</button></div><button id=go class=gold><svg viewBox="0 0 24 24"><path d="M3 4Q3 0 7 2L22 11Q23 12 22 13L7 22Q3 24 3 20Z"/></svg>开始冒险</button>
 </div>
@@ -197,7 +206,7 @@ body:not(.home) #ui{background:linear-gradient(#10174165,transparent 19%,transpa
 <div id=shade hidden><section><img id=palPic hidden alt=""><h2></h2><p></p><div id=actions></div></section></div>
 <script src="sounds.js"></script><script>const bg=window.sss</script><script src="sounds.js"></script><script>
 const $=s=>document.querySelector(s),can=$('canvas'),c=can.getContext('2d'),sky=new Image,hero=new Image;
-sky.src='night.webp';hero.src='look1.webp'
+sky.src='night.webp';hero.src='plush1.webp'
 let W,H,scale,t=0,cam=0,lv,lands,traps,stars,bugs,end,life,p,count,particles=[],mode='',keys={},sound=true,ctx,toast='',until=0,started=false,total=0
 function resize(){scale=Math.min(innerHeight/680,innerWidth/780);W=innerWidth/scale;H=innerHeight/scale;let d=Math.min(devicePixelRatio,1.65,2200/innerWidth);can.width=innerWidth*d;can.height=innerHeight*d;c.setTransform(scale*d,0,0,scale*d,0,0)}
 resize();onresize=resize;document.addEventListener("fullscreenchange",()=>requestAnimationFrame(resize))
@@ -297,13 +306,13 @@ const monsters=[0,1,2].map(n=>{let img=new Image;img.src='foe'+n+'.webp';return 
 let bank=0
 try{bank=Math.max(0,parseInt(localStorage.getItem('star-bank'))||0)}catch{}
 const gates=[10,25,45]
-function available(){return 13+gates.filter(x=>bank>=x).length}
+function available(){return 18+gates.filter(x=>bank>=x).length}
 function reward(){
  let before=available(),gain=(difficult?20:10)+Math.floor(count/5)
  bank+=gain
  try{localStorage.setItem('star-bank',bank)}catch{}
  let names=outfits.slice(before,available())
- return {gain,names,tip:names.length?'解锁隐藏款 · '+names.join('、'):available()<16?'再攒 '+(gates[available()-13]-bank)+' 枚解锁下一款':'隐藏款已集齐'}
+ return {gain,names,tip:names.length?'解锁隐藏款 · '+names.join('、'):available()<21?'再攒 '+(gates[available()-18]-bank)+' 枚解锁下一款':'隐藏款已集齐'}
 }
 let warp=0,downTime=0,solo=null
 function restorePlay(){
@@ -397,7 +406,7 @@ function finishStage(){
  try{localStorage.setItem('won-'+difficult+'-'+stage,'1')}catch{}
  beep(900,.36);let gift=reward()
  panel(stage===11?'追星成功！':(lv+1)+'-'+(sub+1)+' 关完成',(stage===11?'本轮收集 '+(total+count):'本关收集 '+count+' / '+stars.length)+' 颗星星\n星币 +'+gift.gain+'　累计 '+bank+' 枚\n'+gift.tip,[stage===11?'返回选关':'下一关',()=>{total+=count;stage===11?lobby():level(stage+1)}],['重玩本关',()=>level(stage)])
- if(gift.names.length)$('#palPic').src='look'+(available()-1)+'.webp'
+ if(gift.names.length)$('#palPic').src='plush'+(available()-1)+'.webp'
 }
 function oval(x,y,w,h,col){c.fillStyle=col;c.beginPath();c.ellipse(x,y,w,h,0,0,7);c.fill()}
 function box(x,y,w,h,r,col){c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
@@ -479,10 +488,10 @@ function trap(o){
  }
  c.restore()
 }
-const portraits=Array.from({length:13},(_,i)=>{let im=new Image;im.src='look'+(i||1)+'.webp';return im})
+const portraits=Array.from({length:18},(_,i)=>{let im=new Image;im.src='plush'+(i||1)+'.webp';return im})
 const worlds=['valley.webp','peach.webp','night.webp'].map(file=>{let im=new Image;im.src=file;return im})
 function companion(slot){
- let list=[[6,1,3,4,2,5,9],[2,4,6,8,1,3,5],[5,3,2,1,7,6,4]][lv].filter(i=>i!==worn)
+ let list=[[16,13,3,4,2,5,9],[14,17,6,8,1,3,5],[15,3,2,1,7,6,4]][lv].filter(i=>i!==worn)
  return portraits[[...list.slice(0,2),...[7+lv*2,8+lv*2].filter(i=>i!==worn),...list.slice(2)][slot%6]]
 }
 function buddy(x,y,size,slot){
@@ -633,30 +642,30 @@ pick.forEach((b,i)=>b.onclick=()=>{if(!skip)selectStage(i)})
 function lobby(){restorePlay();music(0);started=false;home=true;resume();document.body.classList.add('home');$('#home').hidden=false;selectStage(lv||0);refract()}
 $('#go').onclick=()=>{home=false;document.body.classList.remove('home');$('#home').hidden=true;total=0;first=choice*4;level(first)}
 $('#help').onclick=()=>panel('玩法','三个世界各有4关，通关后进入下一关。\n简单5颗心，困难3颗心。\n按住左右键移动，点 ↑ 跳跃，空中再点一次二连跳。\n从上方踩掉毛绒小怪，跳过地刺和滚动刺球。\n生命耗尽后需重新挑战本关。\n简单通关得10枚星币，困难得20枚。\n每收集5颗星星，通关额外得1枚星币。',['知道了',resume])
-const outfits=[null,'棒球手','独角兽','飞行员','小红帽','魔法师','小柠檬','熊猫','草莓','小黄鸭','小恐龙','紫兔','小王子','萌芽','花仙子','星航员']
+const outfits=[null,'棒球手','独角兽','飞行员','小红帽','魔法师','小柠檬','熊猫','草莓','小黄鸭','小恐龙','紫兔','小王子','橘猫','美西螈','鲸鱼','蜜蜂','小熊猫','萌芽','花仙子','星航员']
 let worn=1
 $('#prevLook').onclick=()=>wear(worn===1?available()-1:worn-1)
 $('#nextLook').onclick=()=>wear(worn+1>=available()?1:worn+1)
 function wear(i){if(!outfits[i]||i>=available())return;
  worn=i
  $('#lookName').textContent=outfits[i]
- hero.src='look'+(i||1)+'.webp'
+ hero.src='plush'+(i||1)+'.webp'
  $('.brand img').src=hero.src
- try{localStorage.setItem('trail-outfit',i)}catch{}
+ try{localStorage.setItem('trail-plush-v2',i)}catch{}
 }
-try{const saved=Number(localStorage.getItem('trail-outfit'));if(outfits[saved])wear(saved)}catch{}
+try{const saved=Number(localStorage.getItem('trail-plush-v2')??(+localStorage.getItem('trail-outfit')>=13?+localStorage.getItem('trail-outfit')+5:+localStorage.getItem('trail-outfit')));if(outfits[saved])wear(saved)}catch{}
 $('#skins').onclick=$('.brand img').onclick=()=>{
  const old=worn
- panel('理想同学皮肤','星币 '+bank+' 枚　·　已拥有 '+(available()-1)+' / 15',['穿戴并返回',resume])
+ panel('理想同学皮肤','星币 '+bank+' 枚　·　已拥有 '+(available()-1)+' / 20',['穿戴并返回',resume])
  const grid=document.createElement('div');grid.id='closet'
  outfits.forEach((name,i)=>{if(!name)return
  const b=document.createElement('button')
- b.innerHTML='<img alt="" src="'+('look'+(i||1)+'.webp')+'">'+name
+ b.innerHTML='<img alt="" src="'+('plush'+(i||1)+'.webp')+'">'+name
  if(i>=available()){
- b.disabled=true;b.innerHTML='<strong>?</strong>'+gates[i-13]+' 星币'
+ b.disabled=true;b.innerHTML='<strong>?</strong>'+gates[i-18]+' 星币'
  b.title='隐藏款';grid.appendChild(b);return
  }
- if(i>=13)b.className='rare'
+ if(i>=18)b.className='rare'
  b.setAttribute('aria-pressed',i===old)
  b.onclick=()=>{wear(i);Array.from(grid.children).forEach((el,j)=>el.setAttribute('aria-pressed',j+1===i))}
  grid.appendChild(b)
