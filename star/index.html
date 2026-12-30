@@ -251,7 +251,7 @@ let savedPlatform
 function spawn(revive=false){
  if(!revive)savedPlatform=lands[0]
  const a=savedPlatform,x=a.i===0?180:a.x+85
- p={x,y:a.y,floor:a.y,v:0,dy:0,ground:true,grace:.1,buffer:0,face:1,safe:revive?(difficult?1.6:2.4):0}
+ p={x,y:a.y,floor:a.y,v:0,dy:0,ground:true,airReady:true,grace:.1,buffer:0,face:1,safe:revive?(difficult?1.6:2.4):0}
  cam=Math.max(0,x-W*.31)
 }
 let stage=0,sub=0
@@ -365,9 +365,13 @@ function step(dt){
  p.v+=(dir*395-p.v)*Math.min(1,dt*(p.ground?23:13))
  p.x=Math.max(46,p.x+p.v*dt);p.safe-=dt;p.grace-=dt;p.buffer-=dt
  if(p.buffer>0&&p.grace>0){p.dy=-840;p.grace=0;p.buffer=0;beep(310);burst(p.x,p.y,'#fffad4')}
+ else if(p.buffer>0&&!p.ground&&p.airReady){
+ p.airReady=false;p.buffer=0;p.grace=0;p.dy=-760
+ beep(850);burst(p.x,p.y,'#7cfcff')
+ }
  let old=p.y;p.dy+=1900*dt;p.y+=p.dy*dt;p.ground=false
  for(let a of lands)if(p.x>a.x-17&&p.x<a.x+a.w+17&&old<=a.y&&p.y>=a.y){
- if(p.dy>250)p.landed=t;p.floor=a.y;p.y=a.y;p.dy=0;p.ground=true;p.grace=.105
+ if(p.dy>250)p.landed=t;p.floor=a.y;p.y=a.y;p.dy=0;p.ground=true;p.airReady=true;p.grace=.105
  if(a.i===5&&p.x>=a.x+58)savedPlatform=a
  }
  if(p.y>710)return hurt()
@@ -508,7 +512,7 @@ function draw(){
  let px=a.x+a.w*.8-cam
  if(px>-90&&px<W+90)cloudPal(px,173+(H-680)*.36,a.i/2)
  }
- c.translate(-cam,(H-680)*.58+Math.max(0,200-p.y)*.74+Math.max(0,330-(p.floor||470))*.82)
+ c.translate(-cam,(H-680)*.58+Math.max(0,208-p.y)*.93+Math.max(0,330-(p.floor||470))*.82)
  for(let a of lands)if(a.x+a.w>cam-20&&a.x<cam+W+20)platform(a)
  for(let o of traps)if(o.x>cam-60&&o.x<cam+W+60)trap(o)
  for(let s of stars)if(!s.got&&s.x>cam-30&&s.x<cam+W+30)star(s.x,s.y+5*Math.sin(t*3+s.x))
@@ -550,7 +554,7 @@ function draw(){
  for(let a of particles)oval(a.x,a.y,a.r*a.l*2,a.r*a.l*2,a.color)
  c.restore()
  if(!started||until>t){
- let str=until>t?toast:'按住方向键前进，轻点跳跃',x=W/2,y=H*.345
+ let str=until>t?toast:'点 ↑ 跳跃，空中再点一次',x=W/2,y=H*.345
  box(x-167,y-25,334,49,25,'#121947d9');label(str,x,y+7,21,'#fffce7')
  }
 }
@@ -559,7 +563,7 @@ function panel(title,info,...actions){let icon=$('#palPic');icon.hidden=home||ti
 function pause(){panel('休息一下','从上方踩扁小怪，收集星星，进入发光传送门。',['继续冒险',resume],['重玩本关',()=>level(stage)],['返回选关',lobby])}
 $('#pause').onclick=pause;$('#settings').onclick=settings
 $('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{panel('全屏提示','当前浏览器未开放全屏，请使用浏览器自带的全屏模式。',['知道了',resume])}}
-function press(k){if(mode)return;unlock();keys[k]=true;$('#'+k).classList.add('down');if(k==='jump'){p.buffer=.145;started=true}}
+function press(k){if(mode)return;unlock();keys[k]=true;$('#'+k).classList.add('down');if(k==='jump'&&!downTime&&!warp&&(p.airReady||p.grace>0)){p.buffer=.145;started=true}}
 function release(k){keys[k]=false;$('#'+k).classList.remove('down')}
 for(let k of ['left','right','jump']){let b=$('#'+k);b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);press(k)};b.onlostpointercapture=b.onpointerup=b.onpointercancel=()=>release(k)}
 let map={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',Space:'jump',KeyW:'jump'}
@@ -628,7 +632,7 @@ function selectStage(i){choice=i;bar.style.setProperty('--offset',i*100+'%');pic
 pick.forEach((b,i)=>b.onclick=()=>{if(!skip)selectStage(i)})
 function lobby(){restorePlay();music(0);started=false;home=true;resume();document.body.classList.add('home');$('#home').hidden=false;selectStage(lv||0);refract()}
 $('#go').onclick=()=>{home=false;document.body.classList.remove('home');$('#home').hidden=true;total=0;first=choice*4;level(first)}
-$('#help').onclick=()=>panel('玩法','三个世界各有4关，通关后进入下一关。\n简单5颗心，困难3颗心。\n按住左右键移动，轻点 ↑ 跳跃。\n从上方踩掉毛绒小怪，跳过地刺和滚动刺球。\n生命耗尽后需重新挑战本关。\n简单通关得10枚星币，困难得20枚。\n每收集5颗星星，通关额外得1枚星币。',['知道了',resume])
+$('#help').onclick=()=>panel('玩法','三个世界各有4关，通关后进入下一关。\n简单5颗心，困难3颗心。\n按住左右键移动，点 ↑ 跳跃，空中再点一次二连跳。\n从上方踩掉毛绒小怪，跳过地刺和滚动刺球。\n生命耗尽后需重新挑战本关。\n简单通关得10枚星币，困难得20枚。\n每收集5颗星星，通关额外得1枚星币。',['知道了',resume])
 const outfits=['小牛仔','棒球手','独角兽','飞行员','小红帽','魔法师','小柠檬','熊猫','草莓','小黄鸭','小恐龙','紫兔','小王子','萌芽','花仙子','星航员']
 let worn=0
 $('#prevLook').onclick=()=>wear((worn+available()-1)%available())
