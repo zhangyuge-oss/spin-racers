@@ -207,7 +207,8 @@ html,body{background:#66dce5}
 <div id="select"><button aria-label="上一款" onclick="changeSkin(-1)">‹</button><button id="skinTitle" onclick="wardrobe()">衣帽间</button><button aria-label="下一款" onclick="changeSkin(1)">›</button></div></div>
 <div id="actions"><div class=row><button class="gold" onclick="lobby(false)"><svg viewBox="0 0 28 28"><path d="M6 5 Q6 1 10 3 L25 12 Q28 14 25 16 L10 25 Q6 27 6 23Z"/></svg>单人</button><button class="mint" onclick="lobby(true)"><svg viewBox="0 0 32 28"><circle cx="11" cy="8" r="6"/><circle cx="23" cy="9" r="5"/><path d="M1 25Q1 15 11 15T21 25Z M22 25Q22 19 18 16 Q31 13 31 25Z"/></svg>双人</button></div></div>
 <style>
-#home footer{display:grid;grid-template-columns:1fr auto 1fr;gap:0;white-space:nowrap;color:white;text-shadow:0 1px 3px #000,0 0 6px #0009;pointer-events:none}
+#home footer .signature{justify-self:start;text-align:left;align-self:end}
+#home footer{left:max(8px,1.2vw,env(safe-area-inset-left));right:max(8px,1.2vw,env(safe-area-inset-right));bottom:max(6px,1vh,calc(env(safe-area-inset-bottom) + 3px));display:grid;grid-template-columns:1fr auto 1fr;gap:0;white-space:nowrap;color:white;text-shadow:0 1px 3px #000,0 0 6px #0009;pointer-events:none}
 #home footer small{font-size:max(11px,1.85vmin);font-weight:600}
 #home footer small:last-of-type{justify-self:end}
 #home footer #portrait{position:absolute;bottom:125%;left:50%;transform:translateX(-50%)}
