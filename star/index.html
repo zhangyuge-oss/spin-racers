@@ -367,7 +367,7 @@ function step(dt){
  if(p.buffer>0&&p.grace>0){p.dy=-840;p.grace=0;p.buffer=0;beep(310);burst(p.x,p.y,'#fffad4')}
  let old=p.y;p.dy+=1900*dt;p.y+=p.dy*dt;p.ground=false
  for(let a of lands)if(p.x>a.x-17&&p.x<a.x+a.w+17&&old<=a.y&&p.y>=a.y){
- p.floor=a.y;p.y=a.y;p.dy=0;p.ground=true;p.grace=.105
+ if(p.dy>250)p.landed=t;p.floor=a.y;p.y=a.y;p.dy=0;p.ground=true;p.grace=.105
  if(a.i===5&&p.x>=a.x+58)savedPlatform=a
  }
  if(p.y>710)return hurt()
@@ -400,12 +400,32 @@ function box(x,y,w,h,r,col){c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r)
 function grad(y,h,...colors){let g=c.createLinearGradient(0,y,0,y+h);colors.forEach((a,i)=>g.addColorStop(i/(colors.length-1),a));return g}
 function label(str,x,y,size,col){c.font='900 '+size+'px system-ui,sans-serif';c.textAlign='center';c.fillStyle=col;c.fillText(str,x,y)}
 function star(x,y){
- c.save();c.translate(x,y);c.rotate(.13*Math.sin(t*3+x));c.lineJoin='round'
+ c.save();c.translate(x,y);c.rotate(.13*Math.sin(t*3+x));let halo=c.createRadialGradient(0,0,8,0,0,38);halo.addColorStop(0,'#ffdb48a8');halo.addColorStop(1,'#ffbf2600');oval(0,0,38,38,halo);c.lineJoin='round'
  c.beginPath();for(let k=0;k<10;k++){let a=k*Math.PI/5,r=k%2?11:21;c.lineTo(Math.sin(a)*r,-Math.cos(a)*r)}c.closePath()
- c.lineWidth=9;c.strokeStyle='#e4890b';c.stroke();c.lineWidth=5;c.strokeStyle='#fff4a4';c.stroke();c.fillStyle=grad(-21,40,'#ffff94','#ffd126','#ff9b04');c.fill();oval(-4,-6,3,4,'#fffac3');c.restore()
+ c.lineWidth=9;c.strokeStyle='#e4890b';c.stroke();c.lineWidth=5;c.strokeStyle='#fff4a4';c.stroke();c.fillStyle=grad(-21,40,'#ffff94','#ffd126','#ff9b04');c.fill();oval(-4,-6,3,4,'#fffac3');let shine=Math.pow(Math.max(0,Math.cos(t*3+x)),6);if(shine>.01){oval(14,-10,2,11*shine,'white');oval(14,-10,9*shine,2,'white')}c.restore()
 }
 let tile=document.createElement('canvas');tile.width=tile.height=128;let tc=tile.getContext('2d');for(let i=0;i<11000;i++){tc.fillStyle=Math.random()<.5?'#fff2':'#36100122';tc.fillRect(Math.random()*128,Math.random()*128,1,2)}
 let fabric=c.createPattern(tile,'repeat')
+const turf=new Image(), textures=[]
+turf.onload=()=>{
+ for(let i=0;i<3;i++){
+ let layer=document.createElement('canvas');layer.width=turf.width;layer.height=turf.height
+ let brush=layer.getContext('2d')
+ brush.drawImage(turf,0,0)
+ if(i){
+ let pixels=brush.getImageData(0,0,layer.width,layer.height),data=pixels.data
+ for(let k=0;k<data.length;k+=4){
+ let r=data[k],g=data[k+1],b=data[k+2],grass=g>r*.96&&g>b*1.1
+ let v=(r*.4+g*.52+b*.08)
+ let rgb=i===1?(grass?[v*1.45,v*.72,v*.82]:[v*1.18,v*.65,v*.61]):(grass?[v*.74,v*1.24,v*1.52]:[v*.63,v*.65,v*1.26])
+ data[k]=rgb[0];data[k+1]=rgb[1];data[k+2]=rgb[2]
+ }
+ brush.putImageData(pixels,0,0)
+ }
+ textures.push(layer)
+ }
+}
+turf.src='grass.webp'
 function platform({x,y,w,i}){
  c.save();c.translate(x,y)
  for(let u=42;u<w-12;u+=133){
@@ -413,6 +433,17 @@ function platform({x,y,w,i}){
  c.save();c.translate(u,0);c.rotate(.1*Math.sin(t*1.7+u));c.translate(-u,0);box(u,-33,5,39,2,'#4d8b20');oval(u-6,-14,10,5,'#82bb21')
  for(let j=0;j<5;j++)oval(u+2+Math.sin(j*1.257)*9,-33+Math.cos(j*1.257)*9,6,7,i%2?'#ff977a':'#fffbe7')
  oval(u+2,-33,6,6,'#ffb21d');c.restore()}
+ if(textures[lv]){
+ const tex=textures[lv],width=w+8,n=Math.ceil(width/145),unit=width/n
+ c.save();c.translate(-4,-23)
+ c.beginPath();c.roundRect(0,0,width,202,24);c.clip()
+ const cap=Math.min(90,width*.22)
+ c.drawImage(tex,0,0,116,242,0,0,cap+1,202)
+ c.drawImage(tex,116,0,920,242,cap,0,width-2*cap+1,202)
+ c.drawImage(tex,1036,0,116,242,width-cap,0,cap,202)
+ box(0,90,width,112,0,grad(90,112,'#26133500','#1b0b4055'))
+ c.restore();c.restore();return
+ }
  box(4,12,w-8,800,26,grad(8,232,...[['#236067','#488888','#15364b'],['#8e3c68','#c76e8f','#613664'],['#352466','#534791','#221949']][lv]))
  box(4,12,w-8,800,26,fabric)
  c.setLineDash([9,9]);c.lineWidth=3;c.strokeStyle='#cbbaff88';c.beginPath();c.moveTo(20,800);c.lineTo(20,70);c.lineTo(w-20,70);c.lineTo(w-20,800);c.stroke();c.setLineDash([])
@@ -430,7 +461,7 @@ function trap(o){
  c.save();c.translate(o.x,o.y)
  oval(0,0,52,8,'#14093488')
  function spike(x,h,w){
- c.beginPath();c.moveTo(x-w,0);c.lineTo(x,-h);c.lineTo(x+w,0);c.closePath();c.lineJoin='round';c.lineWidth=5;c.strokeStyle='#64134f';c.stroke();c.fillStyle=grad(-h,h,'#fff8ee','#ff6775','#dd1158');c.fill()
+ c.beginPath();c.moveTo(x-w,0);c.lineTo(x,-h);c.lineTo(x+w,0);c.closePath();c.lineJoin='round';c.lineWidth=5;c.strokeStyle='#64134f';c.stroke();let gloss=c.createLinearGradient(x-w,0,x+w,0);['#a51049','#ff6470','#ffb79b','#ff3847','#8d123c'].forEach((v,i)=>gloss.addColorStop(i/4,v));c.fillStyle=gloss;c.fill()
  c.beginPath();c.moveTo(x-w*.65,-5);c.lineTo(x,-h+6);c.lineTo(x,-8);c.fillStyle='#ffebe69e';c.fill()
  }
  if(o.kind===1){
@@ -440,7 +471,7 @@ function trap(o){
  }else{
  if(o.kind===2){box(-34,-o.h+30,68,o.h-25,7,grad(-o.h+30,Math.max(1,o.h-25),'#f85575','#6d1b69'));for(let j=18;j<o.h-30;j+=18)box(-31,-j,62,5,2,'#ffae78');c.translate(0,-o.h+30)}
  for(let j=-1;j<=1;j++)spike(27*j,o.kind===2?30:47-9*Math.abs(j),16)
- box(-46,-7,92,14,6,'#481445');box(-44,-6,88,6,3,'#ff6a86')
+ box(-46,-7,92,14,6,'#481445');box(-44,-6,88,11,5,grad(-6,11,'#fff2a7','#ff7036','#992345'));for(let dx of [-36,36])oval(dx,-1,3,3,'#fff5c7')
  }
  c.restore()
 }
@@ -471,6 +502,7 @@ function draw(){
  if(sceneBg.naturalWidth){
  let w=Math.max(W*1.18,H*2.55)
  c.drawImage(sceneBg,-(w-W)*(.07+.90*cam/end),0,w,H)
+ for(let j=0;j<27;j++){let x=((j*347-cam*.36+t*6)%(W+70)+W+70)%(W+70)-35,y=H*(.2+.53*((j*37)%29)/29)+9*Math.sin(t+j);c.globalAlpha=.32+.26*Math.cos(j*2+t*2);oval(x,y,2+j%3,2+j%3,'#fff8ba')}c.globalAlpha=1
  }
  for(let a of lands)if(a.i%2===0&&a.y>=405){
  let px=a.x+a.w*.8-cam
@@ -503,9 +535,15 @@ function draw(){
  for(let i=0;i<3;i++){let x=end+113+i*87;oval(x,469,42,7,'#21104466');buddy(x,468-18*Math.abs(Math.sin(t*3+i)),94,2+i)}
  portal()}
  c.save();c.translate(p.x,p.y)
- if(p.ground)oval(0,0,51,9,'#37251b55')
+ let floor=lands.find(a=>p.x>=a.x&&p.x<=a.x+a.w&&a.y>=p.y)
+ if(floor&&!warp){
+ let dist=floor.y-p.y,rad=51-Math.min(28,dist*.15)
+ c.save();c.translate(0,dist+2);c.scale(1,.23)
+ let sh=c.createRadialGradient(0,0,0,0,0,rad);sh.addColorStop(0,'#211034aa');sh.addColorStop(1,'#18093000');c.globalAlpha=1-Math.min(.78,dist/260);oval(0,0,rad,rad,sh);c.restore()
+ }
  if(p.safe>0)c.globalAlpha=.65+.33*Math.sin(t*23)
  let run=Math.abs(p.v)/395
+ if(p.ground&&p.landed&&t-p.landed<.19){let bounce=.14*Math.sin((t-p.landed)*Math.PI/.19);c.scale(1+bounce,1-bounce)}
  c.translate(0,-49-(p.ground?Math.abs(Math.sin(t*13))*run*7+Math.sin(t*3)*2:0));c.rotate(p.ground?Math.sin(t*13)*.095*run:p.v*.00034);c.scale(p.face,1)
  if(warp){c.rotate(warp*6.28);c.scale(1-warp,1-warp)}if(hero.naturalWidth)c.drawImage(hero,-57,-52,114,105)
  c.restore()
