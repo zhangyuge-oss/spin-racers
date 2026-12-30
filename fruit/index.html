@@ -78,8 +78,27 @@ h1 b{color:white;text-shadow:0 .057em #afeafa,0 .113em #60a9fd,0 .16em #1c2455}
 @media(max-aspect-ratio:1/1){#choose{width:min(90vw,620px);max-width:90vw}#roster{grid-template-columns:repeat(5,minmax(0,1fr));max-height:31vh}#roster button{font-size:2.5vw;min-height:3.2em}}
 @media(max-height:480px){#choose{width:min(66vw,650px);max-width:66vw}#roster{grid-template-columns:repeat(8,minmax(0,1fr));max-height:39vh}#roster button{font-size:10px;min-height:2.8em}}
 </style>
-<canvas id="world"></canvas><main>
-<div id="menu"><div id="label" class="row"><svg viewBox="0 0 24 24"><path d="M20 10Q20 15 12 22Q4 15 4 10A8 8 0 1 1 20 10Z"/><circle cx="12" cy="10" r="2.5"/></svg>晴空集市</div>
+<style>
+#credit{position:absolute;left:max(2.5vw,env(safe-area-inset-left));bottom:max(1.6vh,env(safe-area-inset-bottom));font-size:clamp(11px,1.85vmin,24px);color:white;text-shadow:0 1px 3px #101d40,0 0 6px #101d40;white-space:nowrap}
+#help{left:max(2.5vw,env(safe-area-inset-left));bottom:calc(max(1.6vh,env(safe-area-inset-bottom)) + max(21px,3.4vmin))}
+.dual .ctrl{--team:#ffcf51;--edge:max(3vw,env(safe-area-inset-left),env(safe-area-inset-right));width:auto;left:var(--edge);right:53vw;bottom:max(5vh,calc(env(safe-area-inset-bottom) + 6px));font-size:min(2.22vw,clamp(9px,2.75vh,23px));align-items:center}
+.dual #c1{--team:#d59aff;left:53vw;right:var(--edge)}
+.dual .stick{border:.22em solid var(--team);background:#152958a8}
+.dual .stick b{background:linear-gradient(white,var(--team))}
+.dual .ctrl .row{gap:1em;align-items:center}
+.dual .ctrl .row button:first-child{width:4.25em;height:4.25em;background:#1b3365ce}
+.dual .ctrl .row button:last-child{width:5.65em;height:5.65em;background:linear-gradient(#fff6ce,var(--team) 55%);color:#40213b}
+.dual #c1 .row button:last-child{background:linear-gradient(#f4daff,#bb78fa)}
+.dual .ctrl .ultimate,.dual #c1 .ultimate{top:auto;bottom:6.5em;right:5.55em;width:4.55em;height:4.55em}
+.dual .ctrl svg,.dual .ultimate *{pointer-events:none}
+.dual .ctrl button.down{transform:scale(.91);filter:brightness(1.3)}
+@media(max-aspect-ratio:1/1){
+.dual .ctrl,.dual #c1{left:5vw;right:5vw;font-size:min(3.65vw,2.65vh)}
+.dual #c1{bottom:auto;top:15%;transform:rotate(180deg)}
+.dual .ctrl .ultimate,.dual #c1 .ultimate{bottom:1.2em;right:12.2em}
+}
+</style><canvas id="world"></canvas><main>
+<div id="menu"><div id="credit">理想社区 @上好佳的佳</div><div id="label" class="row"><svg viewBox="0 0 24 24"><path d="M20 10Q20 15 12 22Q4 15 4 10A8 8 0 1 1 20 10Z"/><circle cx="12" cy="10" r="2.5"/></svg>晴空集市</div>
 <div id="tools"><button id="full" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"/></svg></button><button id="settings" aria-label="设置"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path stroke-width="4" d="M12 3v1m0 16v1M3 12h1m16 0h1M5.6 5.6l1 1m10.8 10.8 1 1M5.6 18.4l1-1M17.4 6.6l1-1"/></svg></button></div>
 <div id="logo"><i>✦</i><h1>果蔬<b>剑客</b></h1><small>晴 空 集 市</small><svg viewBox="0 0 330 44"><path fill="#eaf6ff" stroke="#281127" stroke-width="4" d="M25 23 Q227 52 325 3 Q275 57 24 32Z"/><path fill="#faaf24" stroke="#351220" stroke-width="4" d="M3 17L40 21 43 11 50 12 45 39 37 39 37 31 2 28Z"/></svg></div>
 <style>#choose{width:auto;max-width:95vw;display:flex;gap:.6em;transform:none;top:max(13vh,52px)}#choose button{background:#132858;border:1px solid #7399d9;border-radius:.72em;display:grid;padding:.5em;min-width:7em;color:#ffde76}#choose b{color:white;font-size:1.25em}#roster{max-height:55vh;grid-template-columns:repeat(5,1fr)}#roster button{font-size:clamp(12px,1.9vmin,22px);touch-action:pan-y}#roster .picked{color:#251833;background:#ffcb44}@media(max-aspect-ratio:1/1){#choose{top:17%;transform:translateX(-50%)}}</style>
@@ -761,11 +780,11 @@ let arc=part(p.root,new T.RingGeometry(2.55,2.81,32,1,-1.06,2.12),p.i?'!#e9acff'
 let ring=part(p.root,new T.RingGeometry(.81,.9,36),p.i?'!#ac48ff':'!#fff257',0,.04,0);ring.rotation.x=-pi/2;p.ring=ring;
 let c=document.createElement('div');c.id='c'+p.i;c.className='ctrl';c.innerHTML='<div class="stick"><b></b></div><div class="row"><button aria-label="冲刺"><svg viewBox="0 0 24 24"><path d="M4 6l6 6-6 6M12 6l6 6-6 6"/></svg></button><button aria-label="挥剑"><svg viewBox="0 0 24 24"><path d="M8 12L17 3 21 3 21 7 12 16ZM5 11L13 19M9 15L4 20M3 19L5 21"/></svg></button></div>';$('game').append(c)
 let stick=c.firstChild;p.s=stick;p.jx=p.jz=0;
-stick.onpointerdown=e=>{stick.setPointerCapture(e.pointerId);p.pid=e.pointerId;stick.onpointermove(e)}
+stick.onpointerdown=e=>{if(p.pid!=null)return;stick.setPointerCapture(e.pointerId);p.pid=e.pointerId;stick.onpointermove(e)}
 stick.onpointermove=e=>{if(p.pid!==e.pointerId)return;let b=stick.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,z=e.clientY-b.top-b.height/2,k=max(hypot(x,z),b.width*.31);p.jx=x/k;p.jz=z/k;let inv=p.i&&aspect<=1?-1:1;stick.firstChild.style.transform='translate('+p.jx*inv*b.width*.26+'px,'+p.jz*inv*b.width*.26+'px)'}
-stick.onlostpointercapture=()=>resetStick(p)
+stick.onlostpointercapture=stick.onpointercancel=stick.onpointerup=e=>{if(e.pointerId===p.pid)resetStick(p)}
 let [d,a]=c.querySelectorAll('button');p.db=d;p.ab=a;setupUlt(p,c);
-for(let b of [d,a]){b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);b.classList.add('down');if(b===d)p.wantDash=true;else p.attack=p.tap=true};b.onlostpointercapture=()=>{b.classList.remove('down');if(b===a)p.attack=false}}}
+for(let b of [d,a]){b.onpointerdown=e=>{if(b.touchId!=null)return;b.touchId=e.pointerId;b.setPointerCapture(e.pointerId);b.classList.add('down');if(b===d)p.wantDash=true;else p.attack=p.tap=true};b.onlostpointercapture=b.onpointerup=b.onpointercancel=e=>{if(b.touchId!==e.pointerId)return;b.touchId=null;b.classList.remove('down');if(b===a)p.attack=false}}}
 function resetStick(p){p.jx=p.jz=0;p.pid=null;p.s.firstChild.style.transform=''}
 function sound(f,end,len=.11){mix.tone(f,end,len)}
 function effect(key,vol,rate,f,end,len){if(!mix.play(key,vol,rate))sound(f,end,len)}
@@ -778,7 +797,7 @@ function settings(){if(!cinema)return;modal('游戏设置','<p>创作者　上�
 $('settings').onclick=settings;
 $('help').onclick=()=>modal('玩法攻略','<p>每次命中切下一片果肉，大招切下三片。60 秒内击败对方，或在时间结束时保留更多生命。角色自动朝向对手，靠近后挥剑，双方同时挥剑会弹开。</p><p>大招只打近身，先靠近到挥剑距离。开局大招已就绪。点大招或按手柄 Y 键，短暂蓄力后对圈内对手造成 36 点伤害。冲刺可躲避。能量随时间、命中和受击恢复。</p><p>拖动圆盘移动，长按剑钮连斩。双箭头冲刺可短暂闪避，冷却 1.4 秒。</p><p>手柄按任意键连接，肩键切换对手。左摇杆移动，A 挥剑，B 冲刺，Start 暂停。双人可用两只手柄或手柄加触屏。</p><p>键盘使用 WASD、J、K、L，二号玩家使用方向键、逗号、句号、斜杠。</p>',[['知道了',closeCard]])
 $('full').onclick=async()=>{try{let d=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement)await(document.exitFullscreen||document.webkitExitFullscreen).call(document);else await(d.requestFullscreen||d.webkitRequestFullscreen).call(d)}catch{$('toast').hidden=false;$('toast').textContent='当前浏览器限制全屏，可横屏游玩';setTimeout(()=>$('toast').hidden=true,2500)}}
-function clearKeys(){keys={};players.forEach(p=>{resetStick(p);p.body.rotation.y=0;p.request=p.wantDash=p.attack=p.tap=false})}
+function clearKeys(){keys={};document.querySelectorAll('.ctrl button').forEach(b=>{b.touchId=null;b.classList.remove('down')});players.forEach(p=>{resetStick(p);p.body.rotation.y=0;p.request=p.wantDash=p.attack=p.tap=false})}
 function home(){clearKeys();resetKO();closeCard();state='menu';mix.unlock();$('game').hidden=true;$('menu').hidden=false;chips.forEach(o=>o.visible=false);resize()}
 function start(){resetKO();closeCard();clearKeys();state='play';mix.unlock();ready=1.65;left=60;chips.forEach(o=>o.visible=false);bot=.55;$('menu').hidden=true;$('game').hidden=false;$('game').className=mode?'dual':'';$('c1').hidden=!mode;
 players.forEach((p,i)=>Object.assign(p,{x:i?3:-3,z:0,hp:100,mx:0,mz:0,energy:i&&!mode?0:100,request:false,cast:0,stamp:null,dir:i?pi:0,hit:0,dash:0,cd:0,dc:0,swing:0,vx:0,vz:0,walk:0}));resize();hud();sound(380,730)}
