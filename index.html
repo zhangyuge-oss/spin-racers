@@ -365,7 +365,7 @@ Composite.add(engine.world,b);gates.push({x,y,l,b,a:p.a})
 }
 cars.forEach((r,i)=>{
 let parts=[Bodies.circle(-32,0,15),Bodies.circle(32,0,15),Bodies.rectangle(0,0,64,21),Bodies.circle(0,0,22)]
-let b=Body.create({parts,friction:0,frictionStatic:0,frictionAir:.009,restitution:.46,collisionFilter:{group:0,category:2,mask:3}})
+let b=Body.create({parts,friction:0,frictionStatic:0,frictionAir:.009,restitution:.46,collisionFilter:{group:0,category:2,mask:solo&&r.player&&(clock<1.2||r.launch)?1:3}})
 Body.setPosition(b,r);Body.setAngle(b,r.a);Body.setVelocity(b,{x:r.dx,y:r.dy});b.rider=i;Object.defineProperty(r,'body',{value:b,configurable:true});Composite.add(engine.world,b)
 })
 Events.on(engine,'collisionStart collisionActive',detectHits)
@@ -414,7 +414,7 @@ if(recover&&saved){({cars,clock,level,solo}=saved);if(!solo&&!saved.shared&&Math
 else{
 clock=0;let ids=choice.slice()
 if(solo){ids=[choice[0]];while(ids.length<4){let n=Math.floor(Math.random()*30);if(!ids.includes(n))ids.push(n)}}
-cars=ids.map((id,i)=>({id,x:0,y:solo?[-25,25,-75,75][i]:i?52:-52,s:0,a:0,dx:0,dy:0,hit:0,laser:0,trail:[],player:!solo||!i,boost:false,time:0}))
+cars=ids.map((id,i)=>({id,x:0,launch:solo&&!i,y:solo?[75,25,-25,-75][i]:i?52:-52,s:0,a:0,dx:0,dy:0,hit:0,laser:0,trail:[],player:!solo||!i,boost:false,time:0}))
 }
 setup();get('home').hidden=true;document.body.classList.add('inRace');resize();get('controls').hidden=false;get('controls').className=solo?'solo':'';cv.style.touchAction='none'
 get('left').textContent=solo?'轻点冲刺':'1P  左屏冲刺';get('right').textContent='2P  右屏冲刺'
@@ -475,6 +475,12 @@ r.boost=go&&r.laser<=0&&!r.stun;let speed=r.player?7.9:3.25-i*.49,thrust=r.boost
 let vx=vel.x+Math.cos(ang)*thrust,vy=vel.y+Math.sin(ang)*thrust,k=Math.max(1,Math.hypot(vx,vy)/speed)
 Body.setVelocity(b,{x:vx/k,y:vy/k})
 })
+// Keep walls active during solo launch. Restore car contact only after separation.
+if(solo&&clock>=1.2&&cars[0].body.collisionFilter.mask===1){
+ let p=cars[0].body.position
+ if(cars.slice(1).every(({body:b})=>Math.hypot(b.position.x-p.x,b.position.y-p.y)>96))
+  {cars[0].body.collisionFilter.mask=3;cars[0].launch=false}
+}
 Engine.update(engine,d*1000);impactStep(d)
 cars.forEach((r,i)=>{
 if(r.time)return
