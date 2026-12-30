@@ -179,7 +179,7 @@ aside{inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe
 @media(max-aspect-ratio:1/1){
  #home header{gap:1vw;left:2%;right:2%}
  #home header .icon{width:max(32px,8vw)}
- #home footer{font-size:2.8vw}#home footer .homeCredit{flex-direction:column;align-items:flex-start}
+ #home footer{font-size:2.8vw}
  #home #actions button{height:min(14vw,10vh)}
 }
 html,body{background:#66dce5}
@@ -206,7 +206,14 @@ html,body{background:#66dce5}
 <div class="toy" onclick="wardrobe()"><canvas id="hero"></canvas></div>
 <div id="select"><button aria-label="上一款" onclick="changeSkin(-1)">‹</button><button id="skinTitle" onclick="wardrobe()">衣帽间</button><button aria-label="下一款" onclick="changeSkin(1)">›</button></div></div>
 <div id="actions"><div class=row><button class="gold" onclick="lobby(false)"><svg viewBox="0 0 28 28"><path d="M6 5 Q6 1 10 3 L25 12 Q28 14 25 16 L10 25 Q6 27 6 23Z"/></svg>单人</button><button class="mint" onclick="lobby(true)"><svg viewBox="0 0 32 28"><circle cx="11" cy="8" r="6"/><circle cx="23" cy="9" r="5"/><path d="M1 25Q1 15 11 15T21 25Z M22 25Q22 19 18 16 Q31 13 31 25Z"/></svg>双人</button></div></div>
-<div id="tips"></div><footer><div class="homeCredit" style="display:flex;gap:1.3vmin;white-space:nowrap"><span id="best"></span><span style="background:#244c2cc9;padding:.7vmin 1.6vmin;border-radius:9vmin">理想社区 @上好佳的佳</span></div><span id="portrait">横屏体验更佳</span>请停车后游玩</footer></main>
+<style>
+#home footer{display:grid;grid-template-columns:1fr auto 1fr;gap:0;white-space:nowrap;color:white;text-shadow:0 1px 3px #000,0 0 6px #0009;pointer-events:none}
+#home footer small{font-size:max(11px,1.85vmin);font-weight:600}
+#home footer small:last-of-type{justify-self:end}
+#home footer #portrait{position:absolute;bottom:125%;left:50%;transform:translateX(-50%)}
+@media(max-aspect-ratio:1/1){#home footer small{font-size:2.65vw}#home footer #portrait{left:auto;right:0;transform:none}}
+@media(max-width:480px) and (orientation:portrait){#home footer{grid-template-columns:1fr auto;row-gap:4px}#home footer small{font-size:12px}#home footer #best{grid-row:1;grid-column:1;text-align:left;font-size:13px}#home footer #portrait{position:static;grid-row:1;grid-column:2;text-align:right}}
+</style><div id="tips"></div><footer><small class="signature">理想社区 @上好佳的佳</small><strong id="best"></strong><small>请停车后游玩</small><span id="portrait">横屏体验更佳</span></footer></main>
 <section id="play" hidden><div class="breeze"></div><header><span class=pill id="points"></span><span id="record"></span><div style="flex:1"></div><span hidden></span><button onclick="hold()">Ⅱ 暂停</button></header><canvas id="board"></canvas><footer id="guide">滑动屏幕或按方向键转向</footer></section>
 <aside id="box" hidden><article id="panel"></article></aside>
 <script>
