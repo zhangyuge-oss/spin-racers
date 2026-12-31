@@ -299,29 +299,40 @@ function podium(x,y,s,id){
  oval(0,132,174,24,'#9b572a');oval(0,121,174,25,'#ffc97f');oval(0,118,170,23,'#bc8047');oval(0,115,140,15,'#4f220e88');
  buddy(0,-9-8*max(0,sin(t*2.9))**4,1,id);end()
 }
-function wardrobe(){
- studio();let vertical=H>1140,L=vertical?0:-min(W*.258,387),R=vertical?0:-L*.74,top=vertical?-min(H*.415,825):-282,edge=min(W*.5-106,692);
+let zoomSkin=false;function wardrobe(){
+ studio();let vertical=H>1140,A=min(W,2050),L=vertical?0:-A*.301,R=vertical?0:A*.197,top=vertical?-H*.435:-H*.419,edge=vertical?414:A*.5-123;
+ if(zoomSkin){
+ let scale=min(W/391,H/382),yy=-H*.049;
+ buddy(0,yy,scale,choice);
+ txt(names[choice],0,H*.334,vertical?62:40,ivory,900,'#145647');
+ action('收起',0,H*.435,vertical?295:209,vertical?97:60,()=>zoomSkin=false);
+ for(let j of [-1,1])action(j<0?'‹':'›',j*min(W*.416,scale*194),yy,vertical?102:77,vertical?102:77,()=>{
+ choice=(choice+36+j)%36;page=Math.floor(choice/6);if(!(score()<prize(choice))){skin=choice;save()}
+ });
+ buttons.push({x:0,y:yy,w:scale*288,h:scale*296,fn:()=>zoomSkin=false});return
+ }
  action('‹ 返回',-edge,top,vertical?203:151,vertical?85:62,()=>panel='');
  txt('理想衣橱',0,top,vertical?56:40,ivory,900,'#186354');
  star(edge-53,top,vertical?31:21);txt(score()+' / 72',edge+21,top,vertical?34:24,brass);
- let lock=score()<prize(choice),cy=vertical?top*.51:-35;
- let size=vertical?min(1.65,H/1290):min(1.24,W/1010);
+ let lock=score()<prize(choice),cy=vertical?-H*.209:-H*.049;
+ let size=vertical?min(2.52,H/1120):min(H/464,A/941);
  podium(L,cy,size*(1+.047*sin(min(1,(t-picked)*3.4)*pi)),choice);
- let ny=cy+size*184;
- txt(names[choice],L,ny,vertical?53:37,ivory,900,'#145647');
- txt(lock?'还差 '+(prize(choice)-score())+' 星解锁':'✓  已穿戴',L,ny+(vertical?63:49),vertical?34:24,brass);
- let dy=vertical?min(266,H*.125):195,dx=vertical?290:min(207,W*.159),y0=vertical?H*.142:-99;
+ buttons.push({x:L,y:cy,w:330*size,h:298*size,fn:()=>zoomSkin=true});
+ let ny=cy+size*177;
+ txt(names[choice],L,ny,vertical?44:35,ivory,900,'#145647');
+ txt(lock?'还差 '+(prize(choice)-score())+' 星解锁':'已穿戴 · 点角色放大',L,ny+(vertical?48:43),vertical?32:23,brass);
+ let dy=vertical?min(357,H*.154):H*.322,dx=vertical?344:A*.193,y0=vertical?H*.143:-H*.161;
  for(let i=0;i<6;i++){
  let n=page*6+i,x=R+(i%3-1)*dx,y=y0+Math.floor(i/3)*dy,w=dx-15,h=dy-14,chosen=choice==n,locked=score()<prize(n);
  at(x,y);box(0,5,w,h,24,'#0c211d99');box(0,0,w,h,24,chosen?grad(-h/2,h,'#ffe7a5','#ffc55b'):grad(-h/2,h,'#fff7dd','#e3c698'));
  c.strokeStyle=chosen?'#fff7d0':'#ffd89388';c.lineWidth=chosen?5:2;c.stroke();
- let r=min(w/353,h/398);oval(0,h*.21,r*132,9,'#86472240');buddy(0,-h*.079,r,n);
- txt(names[n],0,h*.35,min(h*.14,w/6.4),brown);
+ let r=min(w/306,h/371);oval(0,h*.21,r*132,9,'#86472240');buddy(0,-h*.072,r,n);
+ txt(names[n],0,h*.365,min(h*.134,w/6.4),brown);
  if(locked){box(-w*.29,-h*.36,64,32,13,'#523a28');txt(prize(n)+' 星',-w*.29,-h*.36,18,ivory)}
  if(n==skin){oval(w*.365,-h*.37,17,17,'#1f6652');txt('✓',w*.365,-h*.37,23,ivory)}
- end();buttons.push({x,y,w,h,fn(){picked=t;choice=n;if(!locked){skin=n;save()}}})
+ end();buttons.push({x,y,w,h,fn(){if(choice==n){zoomSkin=true;return}picked=t;choice=n;if(!locked){skin=n;save()}}})
  }
- let by=y0+dy*1.77;for(let j of [-1,1])action(j<0?'上一页':'下一页',R+j*dx,by,dx*.86,vertical?82:58,()=>{page=(page+j+6)%6});
+ let by=vertical?H*.433:H*.414;for(let j of [-1,1])action(j<0?'上一页':'下一页',R+j*dx,by,dx*.86,vertical?82:58,()=>{page=(page+j+6)%6});
  txt((page+1)+' / 6',R,by,vertical?39:25,brass)
 }
 function results(){
@@ -410,7 +421,7 @@ if(phase=='go'){let msg=puzzle?tip():lv==0?'划过绳子，喂一颗糖':lv==1?'
 let y=T+(reverse?12:-4),w=max(238,h*.44*msg.length+65);box(0,y,w,h*.79,h*.39,'#08483ed9');txt(msg,0,y,h*.37,'#fffde6')}
 }
 function home(){sample=null;mode='home';panel='';drag=null}
-function openPanel(p){sample=null;choice=skin;picked=t;panel=p;if(p=='选关')chapter=lv>=12?1:0;page=Math.floor(skin/6);drag=null}
+function openPanel(p){zoomSkin=false;sample=null;choice=skin;picked=t;panel=p;if(p=='选关')chapter=lv>=12?1:0;page=Math.floor(skin/6);drag=null}
 function tile(x,y,w,h,k=0,r=28){
  let p=[['#fffef3','#ffebc3','#c99051'],['#fff48b','#ffad22','#ce7312'],['#69ebc1','#0dba94','#087661']][k];
  at(x,y);c.shadowColor='#154b5050';c.shadowBlur=12;c.shadowOffsetY=5;box(0,5,w,h,r,p[2]);c.shadowColor='transparent';box(0,0,w,h,r,grad(-h/2,h,p[0],p[1]));c.strokeStyle='#ffffee';c.lineWidth=3;c.stroke();end()
