@@ -97,7 +97,16 @@ h1 b{color:white;text-shadow:0 .057em #afeafa,0 .113em #60a9fd,0 .16em #1c2455}
 .dual #c1{bottom:auto;top:15%;transform:rotate(180deg)}
 .dual .ctrl .ultimate,.dual #c1 .ultimate{bottom:1.2em;right:12.2em}
 }
-</style><style>#tools #help{position:static;padding:0 1em;height:2.72em;border-radius:2em;font-size:1em}#tools{right:max(2.2vw,env(safe-area-inset-right))}</style><style>#parkNote,#pads{left:auto;right:max(2.5vw,env(safe-area-inset-right))}#pads{bottom:calc(max(1.6vh,env(safe-area-inset-bottom)) + max(21px,3.4vmin))}</style><canvas id="world"></canvas><main>
+</style><style>#tools #help{position:static;padding:0 1em;height:2.72em;border-radius:2em;font-size:1em}#tools{right:max(2.2vw,env(safe-area-inset-right))}</style><style>#parkNote,#pads{left:auto;right:max(2.5vw,env(safe-area-inset-right))}#pads{bottom:calc(max(1.6vh,env(safe-area-inset-bottom)) + max(21px,3.4vmin))}</style><style>
+#game:not(.dual) .ctrl{font-size:min(4.3vw,3.3vh);bottom:max(5vh,env(safe-area-inset-bottom))}
+#game:not(.dual) .row button:first-child{width:4.6em;height:4.6em}
+#game:not(.dual) .ultimate{width:4.8em;height:4.8em;bottom:5.9em}
+.dual .ctrl{font-size:min(calc((47vw - var(--edge))/19),clamp(11.5px,3.45vh,30px),4vh)}
+@media(max-aspect-ratio:1/1){
+.dual .ctrl,.dual #c1{font-size:min(4.4vw,3.25vh)}
+.dual .ctrl .ultimate,.dual #c1 .ultimate{bottom:6.95em;right:5.5em}
+}
+</style><canvas id="world"></canvas><main>
 <div id="menu"><div id="credit">理想社区 @上好佳的佳</div><div id="label" class="row"><svg viewBox="0 0 24 24"><path d="M20 10Q20 15 12 22Q4 15 4 10A8 8 0 1 1 20 10Z"/><circle cx="12" cy="10" r="2.5"/></svg>晴空集市</div>
 <div id="tools"><button id="help">玩法</button><button id="full" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"/></svg></button><button id="settings" aria-label="设置"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path stroke-width="4" d="M12 3v1m0 16v1M3 12h1m16 0h1M5.6 5.6l1 1m10.8 10.8 1 1M5.6 18.4l1-1M17.4 6.6l1-1"/></svg></button></div>
 <div id="logo"><i>✦</i><h1>果蔬<b>剑客</b></h1><small>晴 空 集 市</small><svg viewBox="0 0 330 44"><path fill="#eaf6ff" stroke="#281127" stroke-width="4" d="M25 23 Q227 52 325 3 Q275 57 24 32Z"/><path fill="#faaf24" stroke="#351220" stroke-width="4" d="M3 17L40 21 43 11 50 12 45 39 37 39 37 31 2 28Z"/></svg></div>
