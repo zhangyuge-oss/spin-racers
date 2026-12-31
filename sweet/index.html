@@ -151,7 +151,7 @@ for(let i=0;i<16;i++){let a=i*2.4,r=d*(110+46*(i%6)),u=x+cos(a)*r,v=y+sin(a)*r+3
 if(d<.13)star(x,y,29*(1-d/.13),'#fffac7');end()}}
 function mouth(y,m,q){
 let w=12+39*m,h=2+39*m;at(0,y);
-if(m<.055){c.beginPath();c.moveTo(-w,-3);c.quadraticCurveTo(0,9-q*9,w,-3);c.strokeStyle='#693425';c.lineWidth=4;c.stroke()}
+if(mode=='play'&&phase=='lost'&&!panel)oval(42,-19+min(1,(t-failAt)*2)*32,6,10,'#87ddff');if(m<.055){c.beginPath();c.moveTo(-w,-3);c.quadraticCurveTo(0,mode=='play'&&phase=='lost'&&!panel?-19:9-q*9,w,-3);c.strokeStyle='#693425';c.lineWidth=4;c.stroke()}
 else{
 c.beginPath();c.moveTo(-w,-h*.27);c.bezierCurveTo(-w,-h*1.18,w,-h*1.18,w,-h*.27);c.bezierCurveTo(w,h*1.39,-w,h*1.39,-w,-h*.27);c.closePath();c.strokeStyle='#643227';c.lineWidth=5;c.stroke();fill(grad(-h,2*h,'#1b0b0c','#5b1922','#bc5254'));c.clip();oval(1,h*.84,w*.78,h*.43,'#e98481');
 if(mode=='play'&&phase=='eat'&&eat>=.21&&eat<.44&&!panel){candy(0,1+15*(eat-.21),.99-.55*(eat-.21),origin.rot+.42+eat);box(0,0,105,100,0,'rgba(61,15,11,'+(eat-.21)*1.6+')')}}
@@ -159,7 +159,7 @@ end();
 if(q>.02)for(let j of [-1,1]){let x=j*59+sin(eat*18)*6,r=30*q;let a=c.createRadialGradient(x-6,y-6,0,x,y,r+10);a.addColorStop(0,'#fff6e7be');a.addColorStop(.64,'#ffb89a68');a.addColorStop(1,'#a14e3100');oval(x,y,r+10,r+10,a)}}
 function plush(m,q){c.drawImage(cow,-162,-176,332,325);mouth(59,m,q)}
 function workshop(){
-let play=()=>start(),pick=()=>openPanel('选关'),dress=()=>openPanel('换装'),rules=()=>openPanel('玩法'),opts=()=>openPanel('设置');
+let play=()=>start(lv),pick=()=>openPanel('选关'),dress=()=>openPanel('换装'),rules=()=>openPanel('玩法'),opts=()=>openPanel('设置');
 if(!shop.naturalWidth){txt('糖果山谷',0,-190,70,cream);btn('开始游戏',0,-50,365,play,true);btn('选关',-125,60,200,pick);btn('换装',125,60,200,dress);btn('玩法',-125,160,200,rules);btn('设置',125,160,200,opts);return}
 if(H>W*1.08){
 let y=-H*.28;
@@ -173,10 +173,78 @@ c.drawImage(shop,-w/2,-h/2,w,h);
 for(let [x,y,b,l,fn] of [[490,467,535,200,play],[360,650,263,135,pick],[638,650,260,135,dress],[1454,74,122,130,rules],[1588,74,122,130,opts],[1260,490,610,560,dress]])buttons.push({x:(x-836)*k,y:(y-470)*k,w:b*k,h:l*k,fn});
 at(-w/2,-h/2,k);c.globalAlpha=.09+.07*sin(3*t);box(490,459,478,144,55,'#ffbe69');end()
 }
-const names='小牛仔 桃桃兔 芝麻熊 蜜桔猫 抹茶芽 星王子 海盗船长 雪球熊 草莓兔 蓝莓猫 南瓜巫师 薄荷恐龙 奶油厨师 西瓜仔 小鹿 咖啡侦探 薰衣草兔 熊猫团子 火焰狐 樱桃仔 冰雪公主 深海船长 可可熊 黑夜猫 魔法师 鲨鱼仔 云朵厨师 柠檬仔 森林鹿 彩虹独角兽'.split(' ');
+let puzzle=null,chapter=1,bonus=false,failAt=0;
+const games=['B','C','P','M','SM','BP','CP','BM','CM','SPM','SBPM','SCPM'];
+function score(){return best.reduce((s,x)=>s+max(0,(x||1)-1),0)}
+function setup(i){
+ let flags=games[i-12],has=a=>flags.includes(a),d=i%2?-1:1;
+ let B=has('B'),C=has('C'),P=has('P'),M=has('M'),S=has('S');
+ let startX=(B||C?-220:P?-185:-120)*d,mid=(B||C?0:startX),exit=P?(M?130:215)*d:mid;
+ let target=exit+(M?(P?-1:1)*d*216:0);
+ puzzle={B,C,P,M,S,d,startX,mid,exit,target,fly:false,port:false,jump:false,fire:false,flash:-10,launch:0,deadline:i==16?6:4.5};
+ ball={x:startX,y:B?5:-83,u:0,v:0};pins=[{x:startX,y:-224,l:224+ball.y}];goal={x:target,y:206};
+ let points=B?[[startX+d*108,-77],[0,-154]]:C?[[startX+d*104,-48],[0,51]]:[[startX,-9],[startX,68]];
+ if(P)points[1]=[exit,0];if(M)points.push([(target+exit)/2,15]);else points.push([target,116]);
+ stars=points.map(([x,y])=>({x,y}))
+}
+function power(){return .99+.31*sin((clock-puzzle.launch)*3.15)}
+function fire(){
+ let p=puzzle;if(!p||pins.length||phase!='go')return;
+ if(p.B&&p.fly){p.fly=false;p.popped=true;ball.u=ball.v=0;ping(830);p.flash=clock}
+ else if(p.C&&!p.fire){p.fire=true;ball.u=p.d*430*power();ball.v=0;noise(520,.36,.8);ping(172);p.flash=clock}
+}
+function advance(dt){
+ let p=puzzle,b=ball;
+ if(pins.length){if(p.S&&clock>p.deadline){failAt=t;phase='lost';ping(98,.5)}return}
+ if(p.B&&!p.popped){p.fly=true;b.x+=p.d*145*dt;b.y=max(-202,b.y-105*dt);if(abs(b.x)>395){failAt=t;phase='lost'};return}
+ if(p.C&&!p.fire){if(!p.launch)p.launch=clock;return}
+ step(dt);
+ if(p.P&&!p.port&&b.y>=49&&b.y<98&&abs(b.x-p.mid)<54){
+ p.port=true;b.x=p.exit;b.y=-110;b.u=0;b.v=90;p.flash=clock;ping(1030,.27)}
+ if(p.M&&!p.jump&&(!p.P||p.port)&&b.y>=108&&b.y<128&&abs(b.x-p.exit)<59){
+ p.jump=true;b.v=-441;b.u=(p.target-b.x)/1.033;p.flash=clock;ping(248,.33);noise(300,.14,.3)}
+ if(p.C&&!p.P&&!p.M&&b.y>=51)b.u=0
+}
+function tip(){
+ let p=puzzle;
+ if(p.S&&pins.length)return '蜘蛛来啦！快切断绳子';
+ if(p.B&&!p.popped)return pins.length?'切绳放飞气泡':'飘到星星上方，点破气泡';
+ if(p.C&&!p.fire)return pins.length?'切绳，让糖果落进空气炮':'指针到绿区时，点空气炮';
+ return p.P&&!p.port?'蓝门进去，金门出来':p.M&&!p.jump?'让糖落在蘑菇帽上':'接住啦！'
+}
+function devices(X,Y){
+ let p=puzzle;if(!p)return;
+ let z=tall?1.43:1;
+ if(p.P)for(let j=0;j<2;j++){
+ at(X(j?p.exit:p.mid),Y(j?-110:73),z);
+ let k=j?'#ffbd43':'#41dcff';c.shadowColor=k;c.shadowBlur=16;oval(0,0,55,21,k);oval(0,0,48,15,'#140d30');for(let i=0;i<10;i++){let a=t*3+i*.628;oval(cos(a)*51,sin(a)*18,4,3,cream)}end()}
+ if(p.M){
+ at(X(p.exit),Y(142),z);let f=p.jump?max(0,1-(clock-p.flash)*4):0;c.scale(1+.18*f,1-.32*f);
+ box(0,37,60,69,24,grad(5,64,'#9b5133','#ffdb9c'));oval(0,6,67,29,'#ffc07c');oval(0,0,68,31,grad(-33,62,'#ff996d','#ed392c','#921513'));for(let j=-1;j<=1;j++)oval(j*39,-11+abs(j)*7,11,8,cream);for(let j of [-1,1])oval(j*10,44,3,6,ink);end()}
+ if(p.C&&!p.fire){
+ let x=X(p.startX),y=Y(-83);at(x,y,z);c.scale(p.d,1);
+ box(-48,3,73,77,16,'#a46534');box(-43,0,78,65,13,grad(-30,60,'#ffeab0','#d98a23','#814023'));box(-17,0,16,78,6,'#63321e');oval(-69,0,19,25,red);
+ if(!pins.length){box(0,65,155,22,11,'#392310');box(0,65,58,17,8,'#75d989');box(68*(power()-.99)/.31,65,8,31,4,cream);buttons.push({x:x-25*z*p.d,y:y+10*z,w:169*z,h:148*z,fn:fire})}end()}
+}
+function extras(X,Y){
+ let p=puzzle;if(!p)return;let z=tall?1.45:1;
+ if(p.B&&!p.popped&&!eat){let x=X(ball.x),y=Y(ball.y);at(x,y,z);oval(0,0,48,48,'#60dfff30');c.strokeStyle='#bffaff';c.lineWidth=3;c.stroke();oval(-20,-30,13,5,'white',-.6);oval(28,27,7,3,'#fab9ff',-.7);end();if(!pins.length)buttons.push({x,y,w:124*z,h:124*z,fn:fire})}
+ if(p.S&&pins.length){let pt=pins[0],y=Y(pt.y+(ball.y-pt.y)*min(1,clock/p.deadline));at(X(pt.x),y,z);for(let j of [-1,1])for(let i=-1;i<=1;i++)line(12*j,i*8,36*j,i*17+sin(16*t+i)*5,5,'#251635');oval(0,0,24,21,'#502d68');for(let j of [-1,1]){oval(8*j,1,7,9,cream);oval(8*j,4,4,5,'#20162d')}end()}
+}
+function prize(i){return [3,9,18,30,45,60][i-30]}
+function award(id){
+ let n=id-30,k=['#ffce39','#66dafe','#fb8286','#b898ff','#74e59b','#ffd575'][n];
+ at(0,-96,1);if(n%3==0){for(let j=-1;j<=1;j++){line(j*36,0,j*51,-46+abs(j)*14,20,k);star(j*51,-46+abs(j)*14,10,cream)}box(0,0,114,22,8,k)}
+ if(n%3==1)for(let j of [-1,1]){oval(96*j,72,32,43,k);oval(96*j,72,20,30,ink);star(96*j,72,15,k)}
+ if(n%3==2)for(let j of [-1,1])oval(31*j,-5,37,24,k,j*.35);
+ star(0,-4,19,n>2?'#e03c51':cream);end();
+ if(n>2)for(let j=0;j<5;j++)star(145*cos(t+j*1.26),-35+140*sin(t+j*1.26),10,k)
+}
+
+const names='小牛仔 桃桃兔 芝麻熊 蜜桔猫 抹茶芽 星王子 海盗船长 雪球熊 草莓兔 蓝莓猫 南瓜巫师 薄荷恐龙 奶油厨师 西瓜仔 小鹿 咖啡侦探 薰衣草兔 熊猫团子 火焰狐 樱桃仔 冰雪公主 深海船长 可可熊 黑夜猫 魔法师 鲨鱼仔 云朵厨师 柠檬仔 森林鹿 彩虹独角兽 星冠牛仔 冰蓝耳机 草莓蝴蝶结 星河王子 森林乐手 流金礼帽'.split(' ');
 function buddy(x,y,s,id,m=0,chew=0){
 at(x,y,s);c.scale(1+.06*chew,1-.07*chew);
-if(!id&&cow.naturalWidth){plush(m,chew);end();return}
+if((!id||id>=30)&&cow.naturalWidth){plush(m,chew);if(id>=30)award(id);end();return}
 let k=('#ad673b #ff8ab0 #855850 #ed9734 #68bf61 #ffc84b #343552 #98c9df #ec4966 #686ac6 #fc9321 #41c5ae #fff5df #62ba53 #dc9360 #975443 #b58be0 #252c44 #f86539 #ed4662 #88ddff #3761b0 #ae6b48 #47517b #8850ca #469bef #f6b0cc #ffd12d #b4764a #ff93da').split(' ')[id],n=id%15;
 let shade=grad(-135,100,'#fff9dc',k,k,'#63374a');
 if([1,2,3,7,8,9,11,14].includes(n))for(let j of [-1,1]){
@@ -209,7 +277,7 @@ for(let p of pins){let dx=b.x-p.x,dy=b.y-p.y,r=hypot(dx,dy);if(r>=p.l){dx/=r;dy/
 }
 function start(i=lv){
 reverse=[3,5,8,10,11].includes(i);rail=null;lv=i;save();panel='';mode='play';phase='go';clock=eat=got=0;effects=[];trail=[];drag=null;
-let dir=i%2?1:-1,x=i<2?0:dir*(172+(i*23)%97),y=-94+i%4*12,px=i<2?0:dir*((i*31)%106-50);
+puzzle=null;if(i>=12){setup(i);return}let dir=i%2?1:-1,x=i<2?0:dir*(172+(i*23)%97),y=-94+i%4*12,px=i<2?0:dir*((i*31)%106-50);
 ball={x,y,u:0,v:0};let pin=(x1,y1)=>({x:x1,y:y1,l:hypot(x1-x,y1-y)});
 pins=[pin(px,-239)];let extra=i==1?[pin(-210,-220),pin(210,-220)]:i>=2?[pin(x+dir*128,-204)]:[];
 if(i>=6)extra.push(pin(x+dir*38,-252));
@@ -218,11 +286,11 @@ for(let j=0;j<360;j++){if(j>=cutTime*240)pins=[];step(1/240);path.push({...ball}
 goal={x:ball.x,y:206};stars= [.22,.5,.78].map(f=>{let d=0,ds=path.map((z,j)=>d+=hypot(z.x-(path[j-1]||b).x,z.y-(path[j-1]||b).y));return path[ds.findIndex(v=>v>=d*f)]});ball=b;pins=[pin(px,-239),...extra];if(i==1)pins.shift();pins[0].base=pins[0].x
 }
 function update(dt){
-clock+=dt;if(phase=='eat'){eat+=dt;for(let at of [.29,.55,.84,1.18])if(eat>=at&&eat-dt<at){if(at<1){noise(at==.29?2600:900,.12,at==.29?.57:.28);ping(at==.29?195:142,.095)}else ping(335,.24)}if(eat>=1.64){phase='win';best[lv]=max(best[lv]||0,got+1);save()}return}
+clock+=dt;if(phase=='eat'){eat+=dt;for(let at of [.29,.55,.84,1.18])if(eat>=at&&eat-dt<at){if(at<1){noise(at==.29?2600:900,.12,at==.29?.57:.28);ping(at==.29?195:142,.095)}else ping(335,.24)}if(eat>=1.64){phase='win';let prevScore=score();best[lv]=max(best[lv]||0,got+1);bonus=names.filter((a,i)=>prize(i)>prevScore&&prize(i)<=score()).join('、');save()}return}
 if(phase!='go')return;
-step(dt);let b=ball;for(let a of stars)if(!a.hit&&hypot(b.x-a.x,b.y-a.y)<50){a.hit=true;got++;ping(680+got*120)}
+if(puzzle)advance(dt);else step(dt);if(phase!='go')return;let b=ball;for(let a of stars)if(!a.hit&&hypot(b.x-a.x,b.y-a.y)<50){a.hit=true;got++;ping(680+got*120)}
 if(hypot(b.x-goal.x,b.y-206)<58){phase='eat';origin={...b,rot:b.x/100+t};pins=[]}
-else if(b.y>375||abs(b.x)>545||clock>12&&pins.length==1&&abs(b.x-pins[0].x)<15&&abs(b.u)<20&&abs(b.x-goal.x)>65){phase='lost';ping(105,.4)}
+else if(b.y>375||abs(b.x)>545||clock>12&&pins.length==1&&abs(b.x-pins[0].x)<15&&abs(b.u)<20&&abs(b.x-goal.x)>65){failAt=t;phase='lost';ping(105,.4)}
 }
 function stage(){
 let a=goal.x,b=ball,m=max(0,min(1,(215-hypot(b.x-a,b.y-206))/122)),q=0,sign=reverse?-1:1;
@@ -238,33 +306,35 @@ if(bite){
 }else if(phase=='go'){u+=m*(X(b.x)-X(a))*.34;v+=m*(Y(b.y)-Y(206))*.34}
 if(reverse)for(let j of [-1,1])for(let i=0;i<3;i++)oval(X(a)+j*(112+i*7)*size,cy+i*13,57*size,19*size,'#ffedcbf0',j*(sin(t*9)*.23-.45+i*.22))
 oval(X(a),cy+115*size,116*size,16*size,'#20100788');
-at(u,v,1,bite?.06*q*sin(19*eat):0);buddy(0,0,size,skin,m,q);end();snaps(X,Y);
-if(lv>=4&&pins[0]?.base!=null){let p=pins[0],y=Y(p.y);box(X(p.base),y,X(324),tall?48:26,13,ink);box(X(p.base),y,X(314),tall?33:16,8,'#d79d5d');line(X(p.base-145),y,X(p.base+145),y,5,'#794324')}
+if(bite&&eat>1.22)v-=33*sin(pi*min(1,(eat-1.22)/.42));if(phase=='go'&&clock>8&&pins.length&&clock%8<1.5)m=.63*sin(pi*(clock%8)/1.5);at(u,v,1,bite?.06*q*sin(19*eat):phase=='go'?max(-.14,min(.14,(b.x-a)/1700)):phase=='lost'?-.16:0);buddy(0,0,size,skin,m,q);end();snaps(X,Y);
+devices(X,Y);if(lv>=4&&pins[0]?.base!=null){let p=pins[0],y=Y(p.y);box(X(p.base),y,X(324),tall?48:26,13,ink);box(X(p.base),y,X(314),tall?33:16,8,'#d79d5d');line(X(p.base-145),y,X(p.base+145),y,5,'#794324')}
 for(let p of pins)rope(X(p.x),Y(p.y),X(b.x),Y(b.y));
 for(let z of stars)if(!z.hit){at(X(z.x),Y(z.y)+sin(t*4+z.y)*5,tall?1.55:1);c.shadowBlur=14;c.shadowColor='#f79a16';star(0,0,21);end()}
-if(!eat)candy(X(b.x),Y(b.y),size*1.18,b.x/100+t);
-else if(eat<.21){let f=1-(1-eat/.21)**2;candy(X(origin.x)*(1-f)+u*f,Y(origin.y)*(1-f)+(v+(skin?47:59)*size)*f,size*(1.18-.19*f),origin.rot+.63*f)}
+if(!eat&&phase!='lost')candy(X(b.x),Y(b.y),size*1.18,b.x/100+t);
+else if(eat>0&&eat<.21){let f=1-(1-eat/.21)**2;candy(X(origin.x)*(1-f)+u*f,Y(origin.y)*(1-f)+(v+(skin?47:59)*size)*f,size*(1.18-.19*f),origin.rot+.63*f)}
 else if(eat>.28&&eat<.58)for(let i=0;i<9;i++){let d=eat-.28;oval(u+cos(i*4)*size*(50+d*188),v+size*(55+sin(i*4)*d*130+d*d*420),size*5*(1-d/.3),size*3,i%2?cream:red)}
-trail=trail.filter(z=>t-z.t<.15);for(let z of trail)line(z.x,z.y,z.u,z.v,10*(1-(t-z.t)/.15),'#fff');
+extras(X,Y);trail=trail.filter(z=>t-z.t<.15);for(let z of trail)line(z.x,z.y,z.u,z.v,10*(1-(t-z.t)/.15),'#fff');
 let h=tall?98:62;btn('首页',-418,-T,h*2,home,false,h);btn('重来',418,-T,h*2,()=>start(),false,h);btn('第 '+(lv+1)+' 关',reverse&&!tall?-266:-100,-T,h*2.5,()=>openPanel('选关'),false,h);
 for(let i=0;i<3;i++)star((reverse&&!tall?180:65)+h*.72*i,-T,h*.29,i<got?gold:'#967794');
-if(phase=='go'){let msg=lv==0?'划过绳子，喂一颗糖':lv==1?'把两根绳子都划断':pins.length>1?(lv>=4?'蓝色滑轨可拖动，先割短绳':'先切外侧短绳，留住长绳'):reverse?'重力反转，糖果向上飞':'等糖摆向星星，再切长绳';
+if(phase=='go'){let msg=puzzle?tip():lv==0?'划过绳子，喂一颗糖':lv==1?'把两根绳子都划断':pins.length>1?(lv>=4?'金色滑轨可拖动，先割短绳':'先切外侧短绳，留住长绳'):reverse?'重力反转，糖果向上飞':'等糖摆向星星，再切长绳';
 box(0,T+10,h*7,h*.82,h*.41,'#27150fbb');txt(msg,0,T+9,h*.35,'white')}
 }
 function home(){mode='home';panel='';drag=null}
-function openPanel(p){panel=p;page=Math.floor(skin/6);drag=null}
+function openPanel(p){panel=p;if(p=='选关')chapter=mode=='home'||lv>=12?1:0;page=Math.floor(skin/6);drag=null}
 function modal(p){
 buttons=[];let k=night.matches?cream:ink;
 box(0,0,W,H,0,'#09204499');box(0,5,862,592,51,'#10264570');box(0,0,862,592,51,night.matches?'#162640':'#fff2d6');
-txt(p,0,-231,43,k);btn('×',363,-234,72,()=>{panel=''},false,66);
+txt(p=='换装'?'换装  ·  '+score()+' 星':p,0,-231,43,k);btn('×',363,-234,72,()=>{panel=''},false,66);
 if(p=='换装'){
 for(let i=0;i<6;i++){let n=page*6+i,x=i%3*252-252,y=Math.floor(i/3)*188-100;
-box(x,y,228,173,29,n==skin?'#ffce67':'#e7c798');buddy(x,y-12,.43,n);txt((skin==n?'✓ ':'')+names[n],x,y+58,24);buttons.push({x,y,w:228,h:174,fn(){skin=n;save()}})}
-btn('上一页',-218,231,177,()=>page=(page+4)%5);txt((page+1)+' / 5',0,232,27,k);btn('下一页',218,231,177,()=>page=(page+1)%5)}
-if(p=='选关')for(let i=0;i<12;i++){let x=i%4*189-283,y=Math.floor(i/4)*143-123;btn(''+(i+1),x,y,152,()=>start(i),i==lv,81);for(let j=0;j<3;j++)star(x-33+j*33,y+61,12,best[i]>j+1?gold:'#96acb4')}
-if(p=='玩法'){['用手指划过绳子，也可以直接点断。','先断短绳，让糖果沿长绳摆起来。','看准方向松手，收集星星，喂给理想同学！','手柄（标准模式）方向键选择，A 确认，B 返回。'].forEach((a,i)=>txt(a,0,-130+i*82,28,k));btn('知道了',0,217,254,()=>panel='',true)}
+box(x,y,228,173,29,n==skin?'#ffce67':'#e7c798');buddy(x,y-12,.43,n);let lock=score()<prize(n);txt(lock?prize(n)+' 星解锁':(skin==n?'✓ ':'')+names[n],x,y+58,24);buttons.push({x,y,w:228,h:174,fn(){if(lock){toast='再收集 '+(prize(n)-score())+' 颗星解锁'+names[n];until=t+2;return}skin=n;save()}})}
+btn('上一页',-218,231,177,()=>page=(page+5)%6);txt((page+1)+' / 6',0,232,27,k);btn('下一页',218,231,177,()=>page=(page+1)%6)}
+if(p=='选关'){
+btn('经典闯关',-196,-146,309,()=>chapter=0,!chapter,65);btn('机关冒险',196,-146,309,()=>chapter=1,!!chapter,65);
+for(let j=0;j<12;j++){let i=j+12*chapter,x=j%4*189-283,y=Math.floor(j/4)*123-51;btn(''+(i+1),x,y,152,()=>start(i),i==lv,67);for(let j=0;j<3;j++)star(x-33+j*33,y+54,12,best[i]>j+1?gold:'#96acb4')}
+}if(p=='玩法'){['用手指划过绳子，也可以直接点断。','机关冒险从第 13 关开始，按提示点机关。','收集星星，去换装最后一页解锁新造型。','手柄（标准模式）方向键选择，A 确认，B 返回。'].forEach((a,i)=>txt(a,0,-130+i*82,28,k));btn('知道了',0,217,254,()=>panel='',true)}
 if(p=='设置'){txt('创作者',0,-128,25,k);txt('理想社区  @上好佳的佳',0,-66,38,k);btn(sound?'音效已开':'音效已关',-165,63,270,()=>{sound=!sound;save()});btn(document.fullscreenElement?'退出全屏':'进入全屏',165,63,270,async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{toast='全屏不可用，当前窗口仍可游玩';until=t+3}});btn(music?'背景音乐 · 开':'背景音乐 · 关',0,178,390,()=>{music=!music;syncSong();try{localStorage.cowMusic=music?'on':'off'}catch{}},music)}
-if(p=='好吃！'||p=='再试一次'){buttons=[];for(let j=-1;j<2;j++)star(j*139,-76+abs(j)*34,63,got>j+1?gold:'#a3b9ca');btn('重玩',-161,111,252,()=>start());btn(phase=='lost'?'选关':lv==11?'回首页':'下一关',161,111,252,()=>phase=='lost'?openPanel('选关'):lv==11?home():start(lv+1),true);btn('首页',0,215,144,home)}
+if(p=='好吃！'||p=='再试一次'){buttons=[];for(let j=-1;j<2;j++)star(j*139,-76+abs(j)*34,63,got>j+1?gold:'#a3b9ca');txt(phase=='lost'?(puzzle?.S&&pins.length?'小蜘蛛抢走了糖果':'差一点，再来一次！'):bonus?'解锁了 '+bonus:'累计 '+score()+' 星',0,38,24,k);btn('重玩',-161,111,252,()=>start());btn(phase=='lost'?'选关':lv==23?'回首页':'下一关',161,111,252,()=>phase=='lost'?openPanel('选关'):lv==23?home():start(lv+1),true);btn('首页',0,215,144,home)}
 }
 function dist(x,y,a,b,u,v){let dx=u-a,dy=v-b,f=max(0,min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy||1)));return hypot(x-a-f*dx,y-b-f*dy)}
 function slice(a,b,x,y){
@@ -287,8 +357,8 @@ let h=list[focusIdx];if(h){c.strokeStyle=gold;c.lineWidth=5;c.strokeRect(h.x-h.w
 function frame(ms){
 requestAnimationFrame(frame);if(document.hidden)return;let dt=min(.05,(ms-prev)/1000);prev=ms;t+=dt;buttons=[];c.setTransform(S,0,0,S,g.width/2,g.height/2);scene();
 for(let j=0;j<9;j++){let x=sin(j*337)*W*.49+sin(t+j)*13,y=H*.5-(t*17+j*193)%H;oval(x,y,3,3,'#fff8b5ac')}
-if(mode=='home')workshop();else{if(!panel){acc+=dt;while(acc>=1/240){update(1/240);acc-=1/240}}stage()}
-if(panel)modal(panel);else if(mode=='play'&&['win','lost'].includes(phase))modal(phase=='win'?'好吃！':'再试一次');
+if(mode=='home'){workshop();let h=H>W*1.08?84:54;btn('机关冒险',0,H>W*1.08?-T:min(T-15,W*.242),h*4.2,()=>{openPanel('选关');chapter=1},true,h)}else{if(!panel){acc+=dt;while(acc>=1/240){update(1/240);acc-=1/240}}stage()}
+if(panel)modal(panel);else if(mode=='play'&&(phase=='win'||phase=='lost'&&t-failAt>.78))modal(phase=='win'?'好吃！':'再试一次');
 
 if(t<until)txt(toast,0,324,30,cream,800,ink);try{pad()}catch{}
 }
