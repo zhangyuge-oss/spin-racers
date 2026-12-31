@@ -1,5 +1,5 @@
 <!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>理想同学 · 糖果山谷</title>
-<style>*{margin:0}body{background:#183650;overflow:hidden}canvas{display:block;touch-action:none;width:100vw;height:100vh;height:100dvh;user-select:none;-webkit-user-select:none}</style><canvas id=g></canvas><script src="workshop.js"></script><script>
+<style>*{margin:0}body{background:#183650;overflow:hidden}canvas{display:block;touch-action:none;width:100vw;height:100vh;height:100dvh;user-select:none;-webkit-user-select:none}</style><canvas id=g></canvas><script>window.costumes=[]</script><script src="plush0.js"></script><script src="plush1.js"></script><script src="plush2.js"></script><script src="workshop.js"></script><script>
 const curve=(()=>{
 /* gre/bezier-easing
 Copyright (c) 2014 Gaëtan Renaudeau
@@ -195,8 +195,8 @@ function fire(){
 }
 function advance(dt){
  let p=puzzle,b=ball;
- if(pins.length){if(p.S&&clock>p.deadline){failAt=t;phase='lost';ping(98,.5)}return}
- if(p.B&&!p.popped){p.fly=true;b.x+=p.d*145*dt;b.y=max(-202,b.y-105*dt);if(abs(b.x)>395){failAt=t;phase='lost'};return}
+ if(pins.length){if(p.S&&clock>p.deadline){failAt=t;resultAt=t+.78;phase='lost';ping(98,.5)}return}
+ if(p.B&&!p.popped){p.fly=true;b.x+=p.d*145*dt;b.y=max(-202,b.y-105*dt);if(abs(b.x)>395){failAt=t;resultAt=t+.78;phase='lost'};return}
  if(p.C&&!p.fire){if(!p.launch)p.launch=clock;return}
  step(dt);
  if(p.P&&!p.port&&b.y>=49&&b.y<98&&abs(b.x-p.mid)<54){
@@ -232,41 +232,78 @@ function extras(X,Y){
  if(p.S&&pins.length){let pt=pins[0],y=Y(pt.y+(ball.y-pt.y)*min(1,clock/p.deadline));at(X(pt.x),y,z);for(let j of [-1,1])for(let i=-1;i<=1;i++)line(12*j,i*8,36*j,i*17+sin(16*t+i)*5,5,'#251635');oval(0,0,24,21,'#502d68');for(let j of [-1,1]){oval(8*j,1,7,9,cream);oval(8*j,4,4,5,'#20162d')}end()}
 }
 function prize(i){return [3,9,18,30,45,60][i-30]}
-function award(id){
- let n=id-30,k=['#ffce39','#66dafe','#fb8286','#b898ff','#74e59b','#ffd575'][n];
- at(0,-96,1);if(n%3==0){for(let j=-1;j<=1;j++){line(j*36,0,j*51,-46+abs(j)*14,20,k);star(j*51,-46+abs(j)*14,10,cream)}box(0,0,114,22,8,k)}
- if(n%3==1)for(let j of [-1,1]){oval(96*j,72,32,43,k);oval(96*j,72,20,30,ink);star(96*j,72,15,k)}
- if(n%3==2)for(let j of [-1,1])oval(31*j,-5,37,24,k,j*.35);
- star(0,-4,19,n>2?'#e03c51':cream);end();
- if(n>2)for(let j=0;j<5;j++)star(145*cos(t+j*1.26),-35+140*sin(t+j*1.26),10,k)
+let choice=0,picked=0,resultAt=0;
+const ivory='#fff4d8',brass='#ffd88e',brown='#553620';
+function action(a,x,y,w,h,fn,hot=false){
+ at(x,y);c.shadowColor='#100a0880';c.shadowBlur=9;c.shadowOffsetY=4;
+ box(0,3,w,h,19,hot?'#862f1d':'#102b29');c.shadowColor='transparent';
+ box(0,0,w,h,19,hot?grad(-h/2,h,'#ff9350','#db4926'):grad(-h/2,h,'#3f6359','#24443e'));
+ c.strokeStyle=hot?'#ffcd85':'#d6b476a0';c.lineWidth=2;c.stroke();
+ txt(a,0,-1,min(h*.44,w/(a.length+1)),ivory);end();buttons.push({x,y,w,h,fn})
 }
-
-const names='小牛仔 桃桃兔 芝麻熊 蜜桔猫 抹茶芽 星王子 海盗船长 雪球熊 草莓兔 蓝莓猫 南瓜巫师 薄荷恐龙 奶油厨师 西瓜仔 小鹿 咖啡侦探 薰衣草兔 熊猫团子 火焰狐 樱桃仔 冰雪公主 深海船长 可可熊 黑夜猫 魔法师 鲨鱼仔 云朵厨师 柠檬仔 森林鹿 彩虹独角兽 星冠牛仔 冰蓝耳机 草莓蝴蝶结 星河王子 森林乐手 流金礼帽'.split(' ');
+function glow(x,y,r,k){let a=c.createRadialGradient(x,y,0,x,y,r);a.addColorStop(0,k);a.addColorStop(1,'transparent');oval(x,y,r,r,a)}
+function studio(){
+ buttons=[];if(tree.naturalWidth)c.drawImage(tree,-W/2,-H/2,W,H);
+ box(0,0,W,H,0,night.matches?'#051d1bf2':'#072d29de');
+ for(let i=0;i<55;i++){let x=W*.49*sin(437*i),y=H*.5-(i*237+t*10)%H;oval(x,y,1+i%3,1+i%3,'#ffde9666')}
+}
+function podium(x,y,s,id){
+ at(x,y,s);glow(0,-45,316,'#ffbd6266');
+ for(let i=0;i<8;i++){let a=i*.785;star(cos(a)*183,sin(a)*149-28,4+3*(1+sin(t*3+i)),brass)}
+ oval(0,147,181,26,'#04171080');box(0,124,348,35,17,grad(108,30,'#d99752','#5a2a12','#96522c'));
+ oval(0,132,174,24,'#9b572a');oval(0,121,174,25,'#ffc97f');oval(0,118,170,23,'#bc8047');oval(0,115,140,15,'#4f220e88');
+ buddy(0,-9-8*max(0,sin(t*2.9))**4,1,id);end()
+}
+function wardrobe(){
+ studio();let vertical=H>1140,L=vertical?0:-min(W*.258,387),R=vertical?0:-L*.74,top=vertical?-min(H*.415,825):-282,edge=min(W*.5-106,692);
+ action('‹ 返回',-edge,top,vertical?203:151,vertical?85:62,()=>panel='');
+ txt('理想同学衣橱',0,top,vertical?56:40,ivory);
+ star(edge-53,top,vertical?31:21);txt(score()+' / 72',edge+21,top,vertical?34:24,brass);
+ let lock=score()<prize(choice),cy=vertical?top*.51:-35;
+ let size=vertical?min(1.65,H/1290):min(1.24,W/1010);
+ podium(L,cy,size*(1+.047*sin(min(1,(t-picked)*3.4)*pi)),choice);
+ let ny=cy+size*184;
+ txt(names[choice],L,ny,vertical?53:37,ivory);
+ txt(lock?'还差 '+(prize(choice)-score())+' 星解锁':'✓  已穿戴',L,ny+(vertical?63:49),vertical?34:24,brass);
+ let dy=vertical?min(266,H*.125):195,dx=vertical?290:min(207,W*.159),y0=vertical?H*.142:-99;
+ for(let i=0;i<6;i++){
+ let n=page*6+i,x=R+(i%3-1)*dx,y=y0+Math.floor(i/3)*dy,w=dx-15,h=dy-14,chosen=choice==n,locked=score()<prize(n);
+ at(x,y);box(0,5,w,h,24,'#0c211d99');box(0,0,w,h,24,chosen?grad(-h/2,h,'#ffe7a5','#ffc55b'):grad(-h/2,h,'#fff7dd','#e3c698'));
+ c.strokeStyle=chosen?'#fff7d0':'#ffd89388';c.lineWidth=chosen?5:2;c.stroke();
+ let r=min(w/353,h/398);oval(0,h*.21,r*132,9,'#86472240');buddy(0,-h*.079,r,n);
+ txt(names[n],0,h*.35,min(h*.14,w/6.4),brown);
+ if(locked){box(-w*.29,-h*.36,64,32,13,'#523a28');txt(prize(n)+' 星',-w*.29,-h*.36,18,ivory)}
+ if(n==skin){oval(w*.365,-h*.37,17,17,'#1f6652');txt('✓',w*.365,-h*.37,23,ivory)}
+ end();buttons.push({x,y,w,h,fn(){picked=t;choice=n;if(!locked){skin=n;save()}}})
+ }
+ let by=y0+dy*1.77;for(let j of [-1,1])action(j<0?'上一页':'下一页',R+j*dx,by,dx*.86,vertical?82:58,()=>{page=(page+j+6)%6});
+ txt((page+1)+' / 6',R,by,vertical?39:25,brass)
+}
+function results(){
+ studio();let win=phase=='win',v=H>1140,x=v?0:min(259,W*.213),y=v?H*.139:0,k=v?min(1.45,H/1120):1,elapsed=t-resultAt;
+ podium(v?0:-x,v?-H*.182:0,v?min(1.85,H/905):min(W/806,1.49),skin);
+ if(win)for(let i=0;i<60;i++){let a=27*i;at(sin(a)*W*.48,((t*135+i*77)%H)-H/2,1,t*3+i);box(0,0,6,13,2,['#ffee94','#ff9664','#85ded6'][i%3]);end()}
+ txt('第 '+(lv+1)+' 关   /   '+(lv<12?'经典闯关':'机关冒险'),x,y-228*k,25*k,brass);
+ txt(win?(got==3?'完美三星！':'吃到啦！'):'就差一点！',x,y-147*k,55*k,ivory);
+ for(let j=0;j<3;j++){
+ let u=x+(j-1)*122*k,z=y-(j==1?43:17)*k,r=(j==1?64:47)*k*(.72+.28*ease(max(0,min(1,(elapsed-j*.105)*3.8))));
+ let lit=win&&got>j;if(lit)glow(u,z,97*k,'#ffc44799');star(u,z+5,r,lit?'#b56b1a':'#183430');star(u,z,r,lit?grad(z-r,r*2,'#fff29d','#ffb023'):'#49665b')}
+ txt(win?(bonus?'解锁了 '+bonus:'累计获得 '+score()+' 颗星'):(puzzle?.S&&pins.length?'小蜘蛛抢走了糖果':'再试一次，调整切绳时机'),x,y+69*k,24*k,brass);
+ action(win?(lv==23?'返回首页':'下一关  ›'):'再试一次',x,y+150*k,385*k,79*k,()=>win?(lv==23?home():start(lv+1)):start(),true);
+ action(win?'重玩':'选关',x-102*k,y+244*k,180*k,60*k,()=>win?start():openPanel('选关'));
+ action('首页',x+102*k,y+244*k,180*k,60*k,home)
+}
+const names='小牛仔 桃桃兔 芝麻熊 蜜桔猫 抹茶芽 星王子 海盗船长 雪球熊 草莓兔 蓝莓猫 南瓜巫师 薄荷恐龙 奶油厨师 西瓜仔 小鹿 咖啡侦探 薰衣草兔 熊猫团子 火焰狐 樱桃仔 冰雪公主 深海船长 可可熊 黑夜猫 魔法师 鲨鱼仔 云朵厨师 柠檬仔 森林鹿 彩虹独角兽 星冠国王 冰蓝耳机 草莓蝴蝶结 星河王子 雏菊耳机 流金礼帽'.split(' ');
+const plushSet=window.costumes.map(url=>{let a=new Image();a.src=url;return a});
 function buddy(x,y,s,id,m=0,chew=0){
 at(x,y,s);c.scale(1+.06*chew,1-.07*chew);
-if((!id||id>=30)&&cow.naturalWidth){plush(m,chew);if(id>=30)award(id);end();return}
-let k=('#ad673b #ff8ab0 #855850 #ed9734 #68bf61 #ffc84b #343552 #98c9df #ec4966 #686ac6 #fc9321 #41c5ae #fff5df #62ba53 #dc9360 #975443 #b58be0 #252c44 #f86539 #ed4662 #88ddff #3761b0 #ae6b48 #47517b #8850ca #469bef #f6b0cc #ffd12d #b4764a #ff93da').split(' ')[id],n=id%15;
-let shade=grad(-135,100,'#fff9dc',k,k,'#63374a');
-if([1,2,3,7,8,9,11,14].includes(n))for(let j of [-1,1]){
-at(j*73,-83,1,j*(id>14?.52:.27));if(n==14){for(let l of [-1,1])line(0,-10,24*l,-46,13,k);line(0,30,0,-69,16,k)}
-else if([3,9,11].includes(n)){c.beginPath();c.moveTo(-45,24);c.lineTo(0,-61);c.lineTo(43,24);fill(k);oval(0,-8,11,19,'#ffd1b7')}
-else{let h=[1,8].includes(n)?78:39;oval(0,0,35,h,k);oval(0,-3,19,h*.65,'#ffc8ba')}end()}
-if(id)oval(0,-6,127,112,shade);
-let fur=grad(-95,202,'#fffef4','#fffdf7','#e6dbd1','#bcaaac');
-oval(0,4,118,99,fur);seed=31;for(let i=0;i<400;i++){let a=rnd()*pi*2;line(115*cos(a),4+96*sin(a),(118+rnd()*5)*cos(a),4+(99+rnd()*5)*sin(a),2,'#fffdf47a')}
-for(let j of [-1,1]){
-if(id==17)oval(j*46,0,30,39,ink,j*.3);
-oval(j*43,-1,16,31,grad(-30,60,'#1d1120','#45211c','#a95819'));oval(j*43+5,-14,6,8,'white');oval(j*68,32,16,8,'#ff998882')}
-mouth(47,m,chew);
-if([0,6,10,12].includes(n)){
-if(n==10){c.beginPath();c.moveTo(-86,-77);c.lineTo(24,-181);c.lineTo(87,-76);fill(shade);star(21,-166,17)}
-else if(n==12){for(let j=-1;j<=1;j++)oval(j*48,-115+abs(j)*14,49,43,k)}
-else{box(0,-98,175,114,49,shade);box(0,-85,175,23,9,'#54312e')}
-c.fillStyle=shade;c.fill(new Path2D('M-171 -119 Q-174 -51 -93 -49 Q0 -35 93 -49 Q174 -51 171 -119 Q104 -56 0 -69 Q-104 -56 -171 -119'));if(n!=0||id)star(0,-87,21)}
-if(n==5){for(let j=-1;j<=1;j++){line(j*47,-91,j*65,-130+abs(j)*19,27,k);oval(j*65,-134+abs(j)*19,10,10,cream)}box(0,-83,133,29,10,k);star(0,-91,19,red)}
-if(n==4||n==13||n==8){oval(16,-125,34,14,'#357653',-.6);oval(-14,-124,30,14,'#76bf48',.6);oval(0,-95,32,27,k);oval(-9,-104,7,5,cream)}
-if(id==29)for(let j=0;j<5;j++)box(0,-91-j*14,50-j*9,16,6,[red,gold,'#82dea8','#69cbea','#db9efe'][j]);
-for(let j of [-1,1])oval(j*106,86-m*18,38,37,grad(49-m*18,76,'white','#fffaf2','#cabcb5'));end()}
+let img=plushSet[Math.floor(id/12)],col=id%4,row=Math.floor(id%12/4);
+if(id&&img?.naturalWidth){
+let lift=[0,0,0,8,0,0,0,5,13,0,0,0,0,0,0,0,9,0,0,0,0,0,0,0,0,0,0,10,0,0,0,0,0,0,0,4][id];
+c.drawImage(img,col*300,row*300,300,300,-150,-165+lift,300,300);
+if(s>.6||m>0||chew>0)mouth(59,m,chew)
+}else if(cow.naturalWidth)plush(m,chew);
+end()}
 function candy(x,y,s,r=0){at(x,y,s,r);oval(0,4,36,36,'#913441');oval(0,0,35,35,cream);oval(0,0,32,32,red);for(let j=0;j<6;j++){c.rotate(pi/3);c.fillStyle=cream;c.fill(new Path2D('M0 0 Q15 -11 32 0 L28 15 Q27 2 0 0'))}oval(-11,-18,11,5,'#ffedcbad',-.55);end()}
 function rope(x,y,u,v){line(x,y,u,v,10,'#723f36');line(x,y,u,v,6,'#f2a54e');c.setLineDash([4,9]);line(x,y,u,v,5,'#ffe39a');c.setLineDash([]);oval(x,y,tall?34:21,tall?34:21,ink);oval(x,y,tall?26:15,tall?26:15,'#fdcd7b');oval(x,y,7,7,'white')}
 function btn(a,x,y,w,fn,hot=false,h=62){let d=night.matches&&!hot;box(x,y+6,w,h,h*.26,hot?'#662416':'#5e351c');box(x,y,w,h,h*.26,hot?grad(y-h/2,h,'#ee7551','#c84026','#952415'):d?'#462c20':grad(y-h/2,h,'#ffedcb','#e1af75'));c.strokeStyle=hot?'#daaa60':'#ffedcb';c.lineWidth=4;c.stroke();txt(a,x,y-1,h*.39,hot||d?'white':ink);buttons.push({x,y,w,h,fn})}
@@ -286,16 +323,16 @@ for(let j=0;j<360;j++){if(j>=cutTime*240)pins=[];step(1/240);path.push({...ball}
 goal={x:ball.x,y:206};stars= [.22,.5,.78].map(f=>{let d=0,ds=path.map((z,j)=>d+=hypot(z.x-(path[j-1]||b).x,z.y-(path[j-1]||b).y));return path[ds.findIndex(v=>v>=d*f)]});ball=b;pins=[pin(px,-239),...extra];if(i==1)pins.shift();pins[0].base=pins[0].x
 }
 function update(dt){
-clock+=dt;if(phase=='eat'){eat+=dt;for(let at of [.29,.55,.84,1.18])if(eat>=at&&eat-dt<at){if(at<1){noise(at==.29?2600:900,.12,at==.29?.57:.28);ping(at==.29?195:142,.095)}else ping(335,.24)}if(eat>=1.64){phase='win';let prevScore=score();best[lv]=max(best[lv]||0,got+1);bonus=names.filter((a,i)=>prize(i)>prevScore&&prize(i)<=score()).join('、');save()}return}
+clock+=dt;if(phase=='eat'){eat+=dt;for(let at of [.29,.55,.84,1.18])if(eat>=at&&eat-dt<at){if(at<1){noise(at==.29?2600:900,.12,at==.29?.57:.28);ping(at==.29?195:142,.095)}else ping(335,.24)}if(eat>=1.64){phase='win';resultAt=t;let prevScore=score();best[lv]=max(best[lv]||0,got+1);bonus=names.filter((a,i)=>prize(i)>prevScore&&prize(i)<=score()).join('、');save()}return}
 if(phase!='go')return;
 if(puzzle)advance(dt);else step(dt);if(phase!='go')return;let b=ball;for(let a of stars)if(!a.hit&&hypot(b.x-a.x,b.y-a.y)<50){a.hit=true;got++;ping(680+got*120)}
 if(hypot(b.x-goal.x,b.y-206)<58){phase='eat';origin={...b,rot:b.x/100+t};pins=[]}
-else if(b.y>375||abs(b.x)>545||clock>12&&pins.length==1&&abs(b.x-pins[0].x)<15&&abs(b.u)<20&&abs(b.x-goal.x)>65){failAt=t;phase='lost';ping(105,.4)}
+else if(b.y>375||abs(b.x)>545||clock>12&&pins.length==1&&abs(b.x-pins[0].x)<15&&abs(b.u)<20&&abs(b.x-goal.x)>65){failAt=t;resultAt=t+.78;phase='lost';ping(105,.4)}
 }
 function stage(){
 let a=goal.x,b=ball,m=max(0,min(1,(215-hypot(b.x-a,b.y-206))/122)),q=0,sign=reverse?-1:1;
 let X=x=>x*(tall?1.21:1),Y=y=>sign*y*V;
-let size=tall?1.22:.64,cy=Y(206)-(skin?47:59)*size;
+let size=tall?1.22:.64,cy=Y(206)-(59)*size;
 let bite=phase=='eat',u=X(a),v=cy;
 if(bite){
  let ramp=(a,b)=>ease(max(0,min(1,(eat-a)/(b-a)))),pulse=(a,b)=>Math.exp(-(((eat-a)/b)**2));
@@ -311,7 +348,7 @@ devices(X,Y);if(lv>=4&&pins[0]?.base!=null){let p=pins[0],y=Y(p.y);box(X(p.base)
 for(let p of pins)rope(X(p.x),Y(p.y),X(b.x),Y(b.y));
 for(let z of stars)if(!z.hit){at(X(z.x),Y(z.y)+sin(t*4+z.y)*5,tall?1.55:1);c.shadowBlur=14;c.shadowColor='#f79a16';star(0,0,21);end()}
 if(!eat&&phase!='lost')candy(X(b.x),Y(b.y),size*1.18,b.x/100+t);
-else if(eat>0&&eat<.21){let f=1-(1-eat/.21)**2;candy(X(origin.x)*(1-f)+u*f,Y(origin.y)*(1-f)+(v+(skin?47:59)*size)*f,size*(1.18-.19*f),origin.rot+.63*f)}
+else if(eat>0&&eat<.21){let f=1-(1-eat/.21)**2;candy(X(origin.x)*(1-f)+u*f,Y(origin.y)*(1-f)+(v+(59)*size)*f,size*(1.18-.19*f),origin.rot+.63*f)}
 else if(eat>.28&&eat<.58)for(let i=0;i<9;i++){let d=eat-.28;oval(u+cos(i*4)*size*(50+d*188),v+size*(55+sin(i*4)*d*130+d*d*420),size*5*(1-d/.3),size*3,i%2?cream:red)}
 extras(X,Y);trail=trail.filter(z=>t-z.t<.15);for(let z of trail)line(z.x,z.y,z.u,z.v,10*(1-(t-z.t)/.15),'#fff');
 let h=tall?98:62;btn('首页',-418,-T,h*2,home,false,h);btn('重来',418,-T,h*2,()=>start(),false,h);btn('第 '+(lv+1)+' 关',reverse&&!tall?-266:-100,-T,h*2.5,()=>openPanel('选关'),false,h);
@@ -320,21 +357,16 @@ if(phase=='go'){let msg=puzzle?tip():lv==0?'划过绳子，喂一颗糖':lv==1?'
 box(0,T+10,h*7,h*.82,h*.41,'#27150fbb');txt(msg,0,T+9,h*.35,'white')}
 }
 function home(){mode='home';panel='';drag=null}
-function openPanel(p){panel=p;if(p=='选关')chapter=mode=='home'||lv>=12?1:0;page=Math.floor(skin/6);drag=null}
-function modal(p){
+function openPanel(p){choice=skin;picked=t;panel=p;if(p=='选关')chapter=mode=='home'||lv>=12?1:0;page=Math.floor(skin/6);drag=null}
+function modal(p){if(p=='换装')return wardrobe();if(p=='好吃！'||p=='再试一次')return results();
 buttons=[];let k=night.matches?cream:ink;
 box(0,0,W,H,0,'#09204499');box(0,5,862,592,51,'#10264570');box(0,0,862,592,51,night.matches?'#162640':'#fff2d6');
 txt(p=='换装'?'换装  ·  '+score()+' 星':p,0,-231,43,k);btn('×',363,-234,72,()=>{panel=''},false,66);
-if(p=='换装'){
-for(let i=0;i<6;i++){let n=page*6+i,x=i%3*252-252,y=Math.floor(i/3)*188-100;
-box(x,y,228,173,29,n==skin?'#ffce67':'#e7c798');buddy(x,y-12,.43,n);let lock=score()<prize(n);txt(lock?prize(n)+' 星解锁':(skin==n?'✓ ':'')+names[n],x,y+58,24);buttons.push({x,y,w:228,h:174,fn(){if(lock){toast='再收集 '+(prize(n)-score())+' 颗星解锁'+names[n];until=t+2;return}skin=n;save()}})}
-btn('上一页',-218,231,177,()=>page=(page+5)%6);txt((page+1)+' / 6',0,232,27,k);btn('下一页',218,231,177,()=>page=(page+1)%6)}
 if(p=='选关'){
 btn('经典闯关',-196,-146,309,()=>chapter=0,!chapter,65);btn('机关冒险',196,-146,309,()=>chapter=1,!!chapter,65);
 for(let j=0;j<12;j++){let i=j+12*chapter,x=j%4*189-283,y=Math.floor(j/4)*123-51;btn(''+(i+1),x,y,152,()=>start(i),i==lv,67);for(let j=0;j<3;j++)star(x-33+j*33,y+54,12,best[i]>j+1?gold:'#96acb4')}
 }if(p=='玩法'){['用手指划过绳子，也可以直接点断。','机关冒险从第 13 关开始，按提示点机关。','收集星星，去换装最后一页解锁新造型。','手柄（标准模式）方向键选择，A 确认，B 返回。'].forEach((a,i)=>txt(a,0,-130+i*82,28,k));btn('知道了',0,217,254,()=>panel='',true)}
 if(p=='设置'){txt('创作者',0,-128,25,k);txt('理想社区  @上好佳的佳',0,-66,38,k);btn(sound?'音效已开':'音效已关',-165,63,270,()=>{sound=!sound;save()});btn(document.fullscreenElement?'退出全屏':'进入全屏',165,63,270,async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{toast='全屏不可用，当前窗口仍可游玩';until=t+3}});btn(music?'背景音乐 · 开':'背景音乐 · 关',0,178,390,()=>{music=!music;syncSong();try{localStorage.cowMusic=music?'on':'off'}catch{}},music)}
-if(p=='好吃！'||p=='再试一次'){buttons=[];for(let j=-1;j<2;j++)star(j*139,-76+abs(j)*34,63,got>j+1?gold:'#a3b9ca');txt(phase=='lost'?(puzzle?.S&&pins.length?'小蜘蛛抢走了糖果':'差一点，再来一次！'):bonus?'解锁了 '+bonus:'累计 '+score()+' 星',0,38,24,k);btn('重玩',-161,111,252,()=>start());btn(phase=='lost'?'选关':lv==23?'回首页':'下一关',161,111,252,()=>phase=='lost'?openPanel('选关'):lv==23?home():start(lv+1),true);btn('首页',0,215,144,home)}
 }
 function dist(x,y,a,b,u,v){let dx=u-a,dy=v-b,f=max(0,min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy||1)));return hypot(x-a-f*dx,y-b-f*dy)}
 function slice(a,b,x,y){
@@ -357,7 +389,7 @@ let h=list[focusIdx];if(h){c.strokeStyle=gold;c.lineWidth=5;c.strokeRect(h.x-h.w
 function frame(ms){
 requestAnimationFrame(frame);if(document.hidden)return;let dt=min(.05,(ms-prev)/1000);prev=ms;t+=dt;buttons=[];c.setTransform(S,0,0,S,g.width/2,g.height/2);scene();
 for(let j=0;j<9;j++){let x=sin(j*337)*W*.49+sin(t+j)*13,y=H*.5-(t*17+j*193)%H;oval(x,y,3,3,'#fff8b5ac')}
-if(mode=='home'){workshop();let h=H>W*1.08?84:54;btn('机关冒险',0,H>W*1.08?-T:min(T-15,W*.242),h*4.2,()=>{openPanel('选关');chapter=1},true,h)}else{if(!panel){acc+=dt;while(acc>=1/240){update(1/240);acc-=1/240}}stage()}
+if(panel=='换装'||(!panel&&mode=='play'&&(phase=='win'||phase=='lost'&&t-failAt>.78))){}else if(mode=='home'){workshop();let h=H>W*1.08?84:54;btn('机关冒险',0,H>W*1.08?-T:min(T-15,W*.242),h*4.2,()=>{openPanel('选关');chapter=1},true,h)}else{if(!panel){acc+=dt;while(acc>=1/240){update(1/240);acc-=1/240}}stage()}
 if(panel)modal(panel);else if(mode=='play'&&(phase=='win'||phase=='lost'&&t-failAt>.78))modal(phase=='win'?'好吃！':'再试一次');
 
 if(t<until)txt(toast,0,324,30,cream,800,ink);try{pad()}catch{}
